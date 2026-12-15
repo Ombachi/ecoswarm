@@ -43,12 +43,8 @@ export function CoursesPreview() {
             <span className="eco-badge mb-4 inline-flex">
               <GraduationCap className="w-3.5 h-3.5" /> Climate Academy
             </span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight">
-              Climate Academy Courses
-            </h2>
-            <p className="text-muted-foreground mt-3 md:text-lg">
-              Three high-impact courses to start with — short, practical and certified.
-            </p>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight">Climate Academy Courses</h2>
+            <p className="text-muted-foreground mt-3 md:text-lg">Short, practical and certified courses.</p>
           </div>
           <Button variant="outline" onClick={() => go("/courses")}>
             Browse all courses <ArrowRight className="w-4 h-4 ml-1" />
@@ -67,22 +63,28 @@ export function CoursesPreview() {
             >
               <CourseCover src={c.image_url} title={c.title} />
               <div className="p-5 flex flex-col flex-1">
-              <div className="flex flex-wrap items-center gap-2 mb-3">
-                {c.category && <Button variant="ghost" size="sm" className="h-auto p-0 text-xs text-primary whitespace-normal text-left" onClick={() => go(courseCategoryUrl(c.category || ""))}>{c.category}</Button>}
-                {c.duration && (
-                  <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
-                    <Clock className="w-3 h-3" /> {c.duration}
-                  </span>
-                )}
-              </div>
-              <h3 className="font-bold text-lg leading-snug mb-2">{c.title}</h3>
-              <p className="text-sm text-muted-foreground line-clamp-3 flex-1">{c.description}</p>
-              <Button
-                className="mt-4 w-full"
-                onClick={() => go(`/module/${c.id}`)}
-              >
-                Start <ArrowRight className="w-4 h-4 ml-1" />
-              </Button>
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  {c.category && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="h-auto p-0 text-xs text-primary whitespace-normal text-left"
+                      onClick={() => go(courseCategoryUrl(c.category || ""))}
+                    >
+                      {c.category}
+                    </Button>
+                  )}
+                  {c.duration && (
+                    <span className="text-xs text-muted-foreground inline-flex items-center gap-1">
+                      <Clock className="w-3 h-3" /> {c.duration}
+                    </span>
+                  )}
+                </div>
+                <h3 className="font-bold text-lg leading-snug mb-2">{c.title}</h3>
+                <p className="text-sm text-muted-foreground line-clamp-3 flex-1">{c.description}</p>
+                <Button className="mt-4 w-full" onClick={() => go(`/module/${c.id}`)}>
+                  Start <ArrowRight className="w-4 h-4 ml-1" />
+                </Button>
               </div>
             </motion.article>
           ))}
