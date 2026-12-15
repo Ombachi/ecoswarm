@@ -63,8 +63,7 @@ export function PublicCoursesScreen() {
           </span>
           <h1 className="text-3xl md:text-5xl font-black tracking-tight">Learn climate skills that matter</h1>
           <p className="text-muted-foreground mt-3 md:text-lg max-w-2xl">
-            Short, practical courses. Pass the quiz with 70% or more and earn a verifiable certificate. Free for every
-            EcoWarrior.
+            Pass the quiz with 70% or more and earn a certificate.
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1 max-w-md">
