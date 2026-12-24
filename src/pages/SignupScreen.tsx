@@ -2,22 +2,13 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import {
-  ChevronLeft, ChevronRight, User, MapPin, Heart, Phone, Mail,
+  ChevronLeft, ChevronRight, User, MapPin, Phone, Mail,
   Eye, EyeOff, Check, X,
 } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { toast } from "sonner";
 import { kenyanCounties } from "@/data/kenyanCounties";
 import { usePageMeta } from "@/hooks/usePageMeta";
-
-const concerns = [
-  { id: "climate", label: "Climate Action", emoji: "🌡️" },
-  { id: "environmental", label: "Environmental Challenges", emoji: "🌍" },
-  { id: "ecosystem", label: "Ecosystem Challenges", emoji: "🦋" },
-  { id: "global-commons", label: "Global Commons", emoji: "🌐" },
-  { id: "education", label: "Climate Education", emoji: "📚" },
-  { id: "environment", label: "Environmental Protection", emoji: "🌳" },
-];
 
 export function SignupScreen() {
   const navigate = useNavigate();
@@ -33,9 +24,8 @@ export function SignupScreen() {
   const [county, setCounty] = useState("Nairobi");
   const [country, setCountry] = useState("");
   const [phone, setPhone] = useState("");
-  const [topConcern, setTopConcern] = useState("");
 
-  const steps = ["account", "personal", "location", "concern"];
+  const steps = ["account", "personal", "location"];
   const totalSteps = steps.length;
 
   const [showPassword, setShowPassword] = useState(false);
@@ -59,8 +49,6 @@ export function SignupScreen() {
         return name && sex;
       case "location":
         return county && phone && (county !== "International (Outside Kenya)" || country.trim().length > 0);
-      case "concern":
-        return topConcern;
       default:
         return false;
     }
@@ -94,7 +82,6 @@ export function SignupScreen() {
             county,
             country: county === "International (Outside Kenya)" ? country.trim() : undefined,
             phone,
-            top_concern: topConcern,
             role: "ecowarrior",
           },
         },
@@ -123,7 +110,6 @@ export function SignupScreen() {
           county,
           phone,
           location: county === "International (Outside Kenya)" ? country.trim() : county,
-          top_concern: topConcern,
           last_active_at: new Date().toISOString(),
         }).then(({ error }) => {
           if (error) console.warn('Signup profile insert (may retry on login):', error?.message);
@@ -284,30 +270,6 @@ export function SignupScreen() {
                     placeholder="7XX XXX XXX" className="eco-input flex-1" />
                 </div>
               </div>
-            </div>
-          </div>
-        );
-
-      case "concern":
-        return (
-          <div className="animate-slide-up">
-            <div className="w-20 h-20 rounded-2xl eco-gradient-bg flex items-center justify-center mb-6 mx-auto">
-              <Heart className="w-10 h-10 text-white" />
-            </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2 text-center">What Issue Matters Most?</h2>
-            <p className="text-muted-foreground mb-6 text-center">We'll personalize your feed based on your passion</p>
-            <div className="grid grid-cols-2 gap-3 max-h-[45vh] overflow-y-auto pb-4">
-              {concerns.map((concern) => (
-                <button key={concern.id} onClick={() => setTopConcern(concern.label)}
-                  className={`p-4 rounded-xl border-2 transition-all text-left ${
-                    topConcern === concern.label
-                      ? "border-primary bg-primary/10"
-                      : "border-border bg-card hover:border-primary/50"
-                  }`}>
-                  <span className="text-2xl mb-2 block">{concern.emoji}</span>
-                  <span className="font-medium text-sm">{concern.label}</span>
-                </button>
-              ))}
             </div>
           </div>
         );

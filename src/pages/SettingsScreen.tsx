@@ -175,7 +175,7 @@ export function SettingsScreen() {
             </div>
             <div className="flex-1">
               <h2 className="font-bold text-foreground">{user.name}</h2>
-              <p className="text-sm text-muted-foreground">📍 {user.location}</p>
+              {user.location && <p className="text-sm text-muted-foreground">📍 {user.location}</p>}
               <p className="text-xs text-primary mt-1">{user.ecoPoints} EcoPoints</p>
             </div>
           </div>

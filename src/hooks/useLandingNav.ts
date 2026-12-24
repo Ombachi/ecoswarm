@@ -14,7 +14,7 @@ export function useLandingNav() {
   return useCallback(
     (path: string) => {
       const publicPaths = ["/tools", "/courses", "/ecomarket"];
-      if (authUserId || publicPaths.includes(path)) {
+      if (authUserId || publicPaths.includes(path.split("?")[0])) {
         navigate(path);
         return;
       }

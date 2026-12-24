@@ -1,88 +1,109 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
-import { mockUser } from "@/data/mockData";
-import { ChevronRight, MapPin, Leaf, Sparkles } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { ChevronRight, MapPin, User, Loader2 } from "lucide-react";
 import { kenyanCounties } from "@/data/kenyanCounties";
-
-const concerns = [
-  { id: "pollution", label: "Air Pollution", emoji: "💨" },
-  { id: "drought", label: "Drought & Water", emoji: "🌵" },
-  { id: "deforestation", label: "Deforestation", emoji: "🌳" },
-  { id: "waste", label: "Plastic Waste", emoji: "♻️" },
-  { id: "wildlife", label: "Wildlife", emoji: "🦁" },
-  { id: "energy", label: "Clean Energy", emoji: "⚡" },
-];
+import { INTERNATIONAL_COUNTY, isPlaceholderName, locationFor } from "@/lib/identity";
+import { toast } from "sonner";
 
 export function OnboardingScreen() {
   const navigate = useNavigate();
-  const { setUser, setIsOnboarded, showNotification } = useApp();
+  const { user, authUserId, isLoading, refreshUser } = useApp();
   const [step, setStep] = useState(0);
   const [name, setName] = useState("");
-  const [location, setLocation] = useState("Nairobi");
+  const [county, setCounty] = useState("Nairobi");
   const [country, setCountry] = useState("");
-  const [selectedConcern, setSelectedConcern] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleNext = () => {
-    if (step < 2) {
-      setStep(step + 1);
-    } else {
-      // Complete onboarding
-      const user = {
-        ...mockUser,
-        name: name || "Activist",
-        location,
-        topConcern: selectedConcern,
-        ecoPoints: 10,
-      };
-      setUser(user);
-      setIsOnboarded(true);
-      showNotification("Welcome to EcoSwarm! 🌍", 10);
+  useEffect(() => {
+    if (user && !name && !isPlaceholderName(user.name)) setName(user.name);
+  }, [user?.id]);
+
+  if (isLoading) return null;
+  if (!authUserId) return <Navigate to="/signup" replace />;
+
+  const isInternational = county === INTERNATIONAL_COUNTY;
+  const canContinue = step === 0 ? name.trim().length > 0 : Boolean(county) && (!isInternational || country.trim().length > 0);
+
+  const save = async () => {
+    setIsSaving(true);
+    try {
+      const { data, error } = await supabase
+        .from("profiles")
+        .update({ name: name.trim(), county, location: locationFor(county, country) })
+        .eq("user_id", authUserId)
+        .select("user_id");
+      if (error) throw error;
+      if (!data || data.length === 0) throw new Error("Your profile was not found");
+      await refreshUser();
       navigate("/dashboard");
+    } catch (error) {
+      toast.error(`Could not save your details: ${(error as Error)?.message || "please try again"}`);
+    } finally {
+      setIsSaving(false);
     }
   };
 
-  const renderStep = () => {
-    switch (step) {
-      case 0:
-        return (
+  const handleNext = () => {
+    if (step === 0) setStep(1);
+    else void save();
+  };
+
+  return (
+    <div className="min-h-screen bg-background flex flex-col">
+      <div className="p-4">
+        <div className="flex gap-2">
+          {[0, 1].map((i) => (
+            <div key={i} className={`h-1.5 flex-1 rounded-full transition-all ${i <= step ? "bg-primary" : "bg-muted"}`} />
+          ))}
+        </div>
+      </div>
+
+      <div className="flex-1 px-6 py-8 max-w-md mx-auto w-full">
+        {step === 0 ? (
           <div className="animate-slide-up">
-            <div className="w-20 h-20 rounded-2xl eco-gradient-bg flex items-center justify-center mb-6 mx-auto">
-              <span className="text-4xl">👋</span>
+            <div className="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mb-6 mx-auto">
+              <User className="w-10 h-10 text-primary-foreground" />
             </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">What should we call you?</h2>
-            <p className="text-muted-foreground mb-6">Your name will appear on your profile and posts</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">What is your full name?</h1>
+            <p className="text-muted-foreground mb-6">It appears on your profile and on your certificates.</p>
+            <label htmlFor="onboarding-name" className="sr-only">Full name</label>
             <input
+              id="onboarding-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Enter your name"
+              placeholder="Enter your full name"
               className="eco-input text-center text-lg"
               autoFocus
             />
           </div>
-        );
-
-      case 1:
-        return (
+        ) : (
           <div className="animate-slide-up">
-            <div className="w-20 h-20 rounded-2xl eco-gradient-bg flex items-center justify-center mb-6 mx-auto">
-              <MapPin className="w-10 h-10 text-white" />
+            <div className="w-20 h-20 rounded-2xl bg-primary flex items-center justify-center mb-6 mx-auto">
+              <MapPin className="w-10 h-10 text-primary-foreground" />
             </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">Where are you based?</h2>
-            <p className="text-muted-foreground mb-6">We will show you local environmental issues and swarms</p>
+            <h1 className="text-2xl font-bold text-foreground mb-2">Where are you based?</h1>
+            <p className="text-muted-foreground mb-6">We use it for deliveries and to show your county on your profile.</p>
             <div className="space-y-2">
-              <p className="text-sm text-muted-foreground">County</p>
-              <select value={location} onChange={(e) => { setLocation(e.target.value); if (e.target.value !== "International (Outside Kenya)") setCountry(""); }} className="eco-input">
+              <label htmlFor="onboarding-county" className="text-sm text-muted-foreground">County</label>
+              <select
+                id="onboarding-county"
+                value={county}
+                onChange={(e) => { setCounty(e.target.value); if (e.target.value !== INTERNATIONAL_COUNTY) setCountry(""); }}
+                className="eco-input"
+              >
                 {kenyanCounties.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
               </select>
             </div>
-            {location === "International (Outside Kenya)" && (
+            {isInternational && (
               <div className="space-y-2 mt-3">
-                <p className="text-sm text-muted-foreground">Your Country</p>
+                <label htmlFor="onboarding-country" className="text-sm text-muted-foreground">Your Country</label>
                 <input
+                  id="onboarding-country"
                   type="text"
                   value={country}
                   onChange={(e) => setCountry(e.target.value)}
@@ -93,82 +114,19 @@ export function OnboardingScreen() {
               </div>
             )}
           </div>
-        );
-
-      case 2:
-        return (
-          <div className="animate-slide-up">
-            <div className="w-20 h-20 rounded-2xl eco-gradient-bg flex items-center justify-center mb-6 mx-auto">
-              <Leaf className="w-10 h-10 text-white" />
-            </div>
-            <h2 className="text-2xl font-bold text-foreground mb-2">What matters most to you?</h2>
-            <p className="text-muted-foreground mb-6">We will personalize your feed and swarm recommendations</p>
-            <div className="grid grid-cols-2 gap-3">
-              {concerns.map((concern) => (
-                <button
-                  key={concern.id}
-                  onClick={() => setSelectedConcern(concern.label)}
-                  className={`p-4 rounded-xl border-2 transition-all text-left ${
-                    selectedConcern === concern.label
-                      ? "border-primary bg-eco-green-light"
-                      : "border-border bg-card hover:border-primary/50"
-                  }`}
-                >
-                  <span className="text-2xl mb-2 block">{concern.emoji}</span>
-                  <span className="font-medium text-sm">{concern.label}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        );
-
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-background flex flex-col">
-      {/* Progress bar */}
-      <div className="p-4">
-        <div className="flex gap-2">
-          {[0, 1, 2].map((i) => (
-            <div
-              key={i}
-              className={`h-1.5 flex-1 rounded-full transition-all ${i <= step ? "eco-gradient-bg" : "bg-muted"}`}
-            />
-          ))}
-        </div>
+        )}
       </div>
 
-      {/* Content */}
-      <div className="flex-1 px-6 py-8">{renderStep()}</div>
-
-      {/* Footer */}
-      <div className="p-6">
+      <div className="p-6 max-w-md mx-auto w-full">
         <button
           onClick={handleNext}
-          disabled={(step === 0 && !name) || (step === 1 && (!location || (location === "International (Outside Kenya)" && !country.trim()))) || (step === 2 && !selectedConcern)}
+          disabled={!canContinue || isSaving}
           className="w-full eco-button-primary py-4 text-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
-          {step === 2 ? (
-            <>
-              <Sparkles className="w-5 h-5" />
-              Start My Journey
-            </>
-          ) : (
-            <>
-              Continue
-              <ChevronRight className="w-5 h-5" />
-            </>
-          )}
+          {isSaving ? <Loader2 className="w-5 h-5 animate-spin" /> : null}
+          {step === 0 ? "Continue" : "Save and continue"}
+          {!isSaving && <ChevronRight className="w-5 h-5" />}
         </button>
-
-        {step === 2 && (
-          <p className="text-center text-muted-foreground text-sm mt-4">
-            🎉 You'll earn <span className="text-primary font-bold">+10 EcoPoints</span> for joining!
-          </p>
-        )}
       </div>
     </div>
   );

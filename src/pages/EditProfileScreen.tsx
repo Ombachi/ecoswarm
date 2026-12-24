@@ -5,6 +5,8 @@ import { useApp } from '@/context/AppContext';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { ChevronLeft, Save, Loader2, Camera } from 'lucide-react';
 import { toast } from 'sonner';
+import { kenyanCounties } from '@/data/kenyanCounties';
+import { INTERNATIONAL_COUNTY, isPlaceholderName, isPlaceholderLocation, locationFor } from '@/lib/identity';
 
 export function EditProfileScreen() {
   const navigate = useNavigate();
@@ -17,15 +19,17 @@ export function EditProfileScreen() {
   const [name, setName] = useState('');
   const [bio, setBio] = useState('');
   const [avatarUrl, setAvatarUrl] = useState('');
+  const [county, setCounty] = useState('');
+  const [country, setCountry] = useState('');
 
   useEffect(() => {
     if (user) {
-      setName(user.name || '');
+      setName(isPlaceholderName(user.name) ? '' : user.name);
       setBio(user.bio || '');
       setAvatarUrl(user.avatar || '');
     }
     fetchProfile();
-  }, [user]);
+  }, [user?.id]);
 
   const fetchProfile = async () => {
     if (!user) return;
@@ -41,7 +45,10 @@ export function EditProfileScreen() {
       if (error) throw error;
 
       if (data) {
-        setName(data.name || '');
+        if (!isPlaceholderName(data.name)) setName(data.name);
+        const savedCounty = data.county || (kenyanCounties.includes(data.location || '') ? data.location : '') || '';
+        setCounty(savedCounty);
+        if (savedCounty === INTERNATIONAL_COUNTY && !isPlaceholderLocation(data.location)) setCountry(data.location || '');
         setBio((data as unknown as { bio?: string }).bio || '');
         setAvatarUrl((data as unknown as { avatar_url?: string }).avatar_url || '');
       }
@@ -97,23 +104,37 @@ export function EditProfileScreen() {
       toast.error('Name is required');
       return;
     }
+    if (!county) {
+      toast.error('Choose your county');
+      return;
+    }
+    if (county === INTERNATIONAL_COUNTY && !country.trim()) {
+      toast.error('Enter your country');
+      return;
+    }
+    const location = locationFor(county, country);
 
     setIsSaving(true);
     try {
-      const { error } = await supabase
+      const { data, error } = await supabase
         .from('profiles')
         .update({
           name: name.trim(),
+          county,
+          location,
           bio: bio.trim() || null,
           avatar_url: avatarUrl || null,
         })
-        .eq('user_id', user.id);
+        .eq('user_id', user.id)
+        .select('user_id');
 
       if (error) throw error;
+      if (!data || data.length === 0) throw new Error('Your profile was not found');
 
       setUser({
         ...user,
         name: name.trim(),
+        location,
         bio: bio.trim() || undefined,
         avatar: avatarUrl || undefined,
       });
@@ -122,7 +143,7 @@ export function EditProfileScreen() {
       navigate('/profile');
     } catch (error) {
       console.error('Error saving profile:', (error as Error)?.message || 'An error occurred');
-      toast.error('Failed to save profile');
+      toast.error(`Failed to save profile: ${(error as Error)?.message || 'please try again'}`);
     } finally {
       setIsSaving(false);
     }
@@ -207,10 +228,11 @@ export function EditProfileScreen() {
         {/* Form */}
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-foreground mb-2">
+            <label htmlFor="edit-name" className="block text-sm font-medium text-foreground mb-2">
               Full Name *
             </label>
             <input
+              id="edit-name"
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
@@ -218,6 +240,39 @@ export function EditProfileScreen() {
               placeholder="Your name"
             />
           </div>
+
+          <div>
+            <label htmlFor="edit-county" className="block text-sm font-medium text-foreground mb-2">
+              County *
+            </label>
+            <select
+              id="edit-county"
+              value={county}
+              onChange={(e) => { setCounty(e.target.value); if (e.target.value !== INTERNATIONAL_COUNTY) setCountry(''); }}
+              className="eco-input"
+            >
+              <option value="" disabled>Choose your county</option>
+              {kenyanCounties.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          {county === INTERNATIONAL_COUNTY && (
+            <div>
+              <label htmlFor="edit-country" className="block text-sm font-medium text-foreground mb-2">
+                Your Country *
+              </label>
+              <input
+                id="edit-country"
+                type="text"
+                value={country}
+                onChange={(e) => setCountry(e.target.value)}
+                className="eco-input"
+                placeholder="e.g. Uganda, Tanzania, Nigeria..."
+              />
+            </div>
+          )}
 
           <div>
             <label className="block text-sm font-medium text-foreground mb-2">

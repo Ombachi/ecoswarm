@@ -4,6 +4,9 @@ import { supabase } from '@/integrations/supabase/client';
 import type { PostgrestSingleResponse } from '@supabase/supabase-js';
 import type { Database } from '@/integrations/supabase/types';
 import { allBadges } from '@/data/mockData';
+import { resolveIdentity, isPlaceholderName, isPlaceholderLocation, locationFor } from '@/lib/identity';
+
+type AuthIdentity = { id: string; email?: string | null; user_metadata?: Record<string, any> };
 
 interface AppContextType {
   user: User | null;
@@ -80,12 +83,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const buildPlaceholderUser = (authUser: { id: string; email?: string | null; user_metadata?: Record<string, any> }): User => {
-    const metaName = authUser.user_metadata?.name;
-    const fallbackName = metaName || (authUser.email || 'EcoWarrior').split('@')[0] || 'EcoWarrior';
+    const identity = resolveIdentity({
+      metaName: authUser.user_metadata?.name,
+      metaCounty: authUser.user_metadata?.county,
+      metaCountry: authUser.user_metadata?.country,
+      email: authUser.email,
+    });
     return {
       id: authUser.id,
-      name: fallbackName,
-      location: 'Kenya',
+      name: identity.name,
+      location: identity.location,
       avatar: undefined,
       bio: undefined,
       ecoPoints: 0,
@@ -134,7 +141,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const fetchUserProfile = async (userId: string) => {
+  const fetchUserProfile = async (userId: string, authUser?: AuthIdentity) => {
     try {
       type ProfileRow = Database['public']['Tables']['profiles']['Row'];
       const res = await withTimeout<PostgrestSingleResponse<ProfileRow | null>>(
@@ -156,10 +163,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
       if (profile) {
         const badges = await fetchUserBadges(userId);
+        const meta = authUser?.user_metadata || {};
+        const identity = resolveIdentity({
+          profileName: profile.name,
+          profileLocation: profile.location,
+          profileCounty: profile.county,
+          metaName: meta.name,
+          metaCounty: meta.county,
+          metaCountry: meta.country,
+          email: authUser?.email || profile.email,
+        });
+
+        // Repair rows saved with the old "EcoWarrior / Kenya" placeholders,
+        // using what the person typed when they signed up.
+        const repair: { name?: string; location?: string; county?: string } = {};
+        if (isPlaceholderName(profile.name) && !isPlaceholderName(meta.name)) repair.name = identity.name;
+        if (isPlaceholderLocation(profile.location) && identity.location) repair.location = identity.location;
+        if (!profile.county && meta.county) repair.county = String(meta.county);
+        if (Object.keys(repair).length > 0) {
+          const { error: repairError } = await supabase.from('profiles').update(repair).eq('user_id', userId);
+          if (repairError) console.warn('Profile identity repair failed:', repairError.message);
+        }
+
         const appUser: User = {
           id: profile.user_id,
-          name: profile.name,
-          location: profile.location || profile.county || 'Kenya',
+          name: identity.name,
+          location: identity.location,
           avatar: (profile as unknown as { avatar_url?: string }).avatar_url || undefined,
           bio: (profile as unknown as { bio?: string }).bio || undefined,
           ecoPoints: 0,
@@ -185,7 +214,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   };
 
   const ensureProfileExists = async (authUser: { id: string; email?: string | null; user_metadata?: Record<string, any> }) => {
-    const existing = await fetchUserProfile(authUser.id);
+    const existing = await fetchUserProfile(authUser.id, authUser);
     if (existing) {
       // Profile exists — still ensure role & badge exist (they may have failed during signup)
       await ensureRoleExists(authUser.id);
@@ -193,18 +222,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
 
     // Use the name from auth metadata (set during signup) instead of email prefix
-    const metaName = authUser.user_metadata?.name;
-    const fallbackName = metaName || (authUser.email || 'EcoWarrior').split('@')[0] || 'EcoWarrior';
+    const identity = resolveIdentity({
+      metaName: authUser.user_metadata?.name,
+      metaCounty: authUser.user_metadata?.county,
+      metaCountry: authUser.user_metadata?.country,
+      email: authUser.email,
+    });
 
     const { error: insertError } = await supabase.from('profiles').insert({
       user_id: authUser.id,
       email: authUser.email || '',
-      name: fallbackName,
-      location: authUser.user_metadata?.county || 'Kenya',
+      name: identity.name,
+      location: identity.location || locationFor(authUser.user_metadata?.county, authUser.user_metadata?.country) || undefined,
       county: authUser.user_metadata?.county || undefined,
       sex: authUser.user_metadata?.sex || undefined,
       phone: authUser.user_metadata?.phone || undefined,
-      top_concern: authUser.user_metadata?.top_concern || undefined,
       last_active_at: new Date().toISOString(),
     });
 
@@ -218,7 +250,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await ensureFirstStepsBadgeExists(authUser.id);
 
     // Re-fetch after insert
-    return await fetchUserProfile(authUser.id);
+    return await fetchUserProfile(authUser.id, authUser);
   };
 
   const ensureRoleExists = async (userId: string) => {
@@ -247,7 +279,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshUser = async () => {
     const { data: { user: authUser } } = await supabase.auth.getUser();
     if (authUser) {
-      const appUser = await fetchUserProfile(authUser.id);
+      const appUser = await fetchUserProfile(authUser.id, authUser);
       if (appUser) {
         setUser(appUser);
         setIsOnboarded(true);

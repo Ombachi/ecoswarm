@@ -71,7 +71,7 @@ export function AdminCoursesTab() {
   const handleSave = async () => {
     if (!editing || uploading) return;
     if (!editing.title.trim() || !editing.description.trim()) { toast.error('Add a title and description'); return; }
-    if (!COURSE_CATEGORIES.includes(editing.category)) { toast.error('Choose a course category'); return; }
+    if (!COURSE_CATEGORIES.includes(editing.category)) { toast.error('Choose one of the five schools for this course'); return; }
     setIsSaving(true);
     try {
       const isNew = !editing.id;
@@ -165,7 +165,7 @@ export function AdminCoursesTab() {
                 <div><label className="text-sm font-medium text-foreground mb-1 block">Points</label><Input type="number" value={editing.points} onChange={(e) => setEditing({ ...editing, points: parseInt(e.target.value) || 0 })} /></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><label className="text-sm font-medium text-foreground mb-1 block">Category</label><Select value={editing.category} onValueChange={category => setEditing({ ...editing, category })}><SelectTrigger className="h-auto min-h-10 [&>span]:whitespace-normal [&>span]:text-left"><SelectValue placeholder="Choose category" /></SelectTrigger><SelectContent>{COURSE_CATEGORIES.map(category => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent></Select></div>
+                <div><label className="text-sm font-medium text-foreground mb-1 block">School</label><Select value={editing.category} onValueChange={category => setEditing({ ...editing, category })}><SelectTrigger className="h-auto min-h-10 [&>span]:whitespace-normal [&>span]:text-left"><SelectValue placeholder="Choose a school" /></SelectTrigger><SelectContent>{COURSE_CATEGORIES.map(category => <SelectItem key={category} value={category}>{category}</SelectItem>)}</SelectContent></Select></div>
                 <div><label className="text-sm font-medium text-foreground mb-1 block">Sort Order</label><Input type="number" value={editing.sort_order} onChange={(e) => setEditing({ ...editing, sort_order: parseInt(e.target.value) || 0 })} /></div>
               </div>
               <div className="flex items-center gap-3"><Switch checked={editing.is_active} onCheckedChange={(val) => setEditing({ ...editing, is_active: val })} /><label className="text-sm text-foreground">Active</label></div>

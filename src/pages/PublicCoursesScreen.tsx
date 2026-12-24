@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { CourseCover } from "@/components/common/CourseCover";
-import { courseCategoryUrl } from "@/lib/courseCategories";
+import { COURSE_CATEGORIES, courseCategoryUrl } from "@/lib/courseCategories";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { GraduationCap, Clock, Search, ArrowRight, Award } from "lucide-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
@@ -45,10 +45,7 @@ export function PublicCoursesScreen() {
       });
   }, []);
 
-  const cats = useMemo(
-    () => ["All", ...Array.from(new Set(courses.map((c) => c.category).filter(Boolean) as string[]))],
-    [courses],
-  );
+  const cats = ["All", ...COURSE_CATEGORIES];
   const list = courses.filter(
     (c) =>
       (cat === "All" || c.category === cat) && (c.title + " " + c.description).toLowerCase().includes(q.toLowerCase()),
@@ -94,7 +91,9 @@ export function PublicCoursesScreen() {
             ))}
           </div>
         ) : list.length === 0 ? (
-          <p className="text-center text-muted-foreground py-16">No courses match your search.</p>
+          <p className="text-center text-muted-foreground py-16">
+            {q ? "No courses match your search." : cat === "All" ? "No courses published yet." : "Courses for this school are being prepared."}
+          </p>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {list.map((c) => (
