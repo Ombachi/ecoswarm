@@ -10,6 +10,7 @@ import { PublicNav } from "@/components/layout/PublicNav";
 import { CoursesPreview } from "@/components/landing/CoursesPreview";
 import { MarketHighlights } from "@/components/landing/MarketHighlights";
 import { LiveTheChange } from "@/components/landing/LiveTheChange";
+import { CorporateTrainingSection } from "@/components/landing/CorporateTrainingSection";
 
 export function LandingPage() {
   const navigate = useNavigate();
@@ -33,6 +34,9 @@ export function LandingPage() {
 
       {/* ── Learn: Climate Academy Courses ── */}
       <CoursesPreview />
+
+      {/* ── Corporate climate and ESG training ── */}
+      <CorporateTrainingSection />
 
       {/* ── Shop: Products that don't cost the planet ── */}
       <MarketHighlights />

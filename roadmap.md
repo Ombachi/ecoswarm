@@ -17,3 +17,8 @@
 - [ ] Post-certificate next steps: next course, EcoMerch product, shareable credential
 - [ ] Admin-only products/orders RLS; reassign product ownership to admin; official dispatch phone; public browse, sign-up to checkout
 - [ ] Deploy pending payment functions + test checkout
+
+## Corporate team training enquiry
+- [x] Add landing-page team training form for group billing, custom cohorts and invoice requests
+- [x] Use explicit email handoff without contacting or writing to the unavailable database
+- [ ] Verify form validation, email draft content and mobile/desktop presentation
