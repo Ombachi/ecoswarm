@@ -1,11 +1,13 @@
 import jsPDF from 'jspdf';
 import QRCode from 'qrcode';
+import { issuingSchool } from '@/lib/courseCategories';
 
 interface CertificateData {
   userName: string;
   courseTitle: string;
   completionDate: string;
   certId: string;
+  schoolName?: string | null;
   issuingOrganization?: string;
 }
 
@@ -92,7 +94,8 @@ export async function generateCertificatePdf(data: CertificateData): Promise<voi
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(0, 110, 110);
-  doc.text('EcoSwarm Climate Academy', W / 2, afterTitle, { align: 'center' });
+  const school = issuingSchool(data.schoolName);
+  doc.text(school ? `Issued by the ${school}` : 'EcoSwarm Climate Academy', W / 2, afterTitle, { align: 'center' });
 
   // Footer details
   const baseY = H - 42;

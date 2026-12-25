@@ -1,5 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { GoldenCertificate } from '@/components/certificates/GoldenCertificate';
+import { CourseRecommendations } from '@/components/commerce/CourseRecommendations';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { useApp } from '@/context/AppContext';
@@ -334,6 +335,7 @@ export function ModuleScreen() {
           courseTitle={module.title}
           completionDate={new Date()}
           certId={certId}
+          schoolName={module.category}
           points={module.points}
           onClose={() => {
             setShowCertificate(false);
@@ -509,11 +511,11 @@ export function ModuleScreen() {
 
             {score >= questions.length * 0.7 ? (
               <p className="text-primary font-semibold mb-6">
-                +{module.points} EcoPoints earned!
+                You passed. Your certificate is in My Certificates.
               </p>
             ) : (
               <p className="text-muted-foreground mb-6">
-                Score at least 70% to earn points. Try again!
+                Score at least 70% to earn your certificate. Try again!
               </p>
             )}
 
@@ -538,6 +540,12 @@ export function ModuleScreen() {
                 Back to Hub
               </button>
             </div>
+
+            {score >= questions.length * 0.7 && (
+              <div className="mt-10">
+                <CourseRecommendations category={module.category} />
+              </div>
+            )}
           </div>
         )}
       </div>

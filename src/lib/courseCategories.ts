@@ -33,3 +33,7 @@ export const schoolLetter = (category: string | null | undefined) =>
   SCHOOLS.find((school) => school.name === category)?.letter ?? null;
 
 export const courseCategoryUrl = (category: string) => `/courses?${new URLSearchParams({ category })}`;
+
+/** The school that issues a course's certificate, or null for a course not yet assigned to one. */
+export const issuingSchool = (category: string | null | undefined) =>
+  SCHOOLS.find((school) => school.name === category)?.name ?? null;

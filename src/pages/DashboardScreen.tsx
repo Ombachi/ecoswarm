@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useApp } from "@/context/AppContext";
 import { SwahiliToggle } from "@/components/common/SwahiliToggle";
@@ -9,19 +9,12 @@ import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { EcoSwarmChatbot } from "@/components/chat/EcoSwarmChatbot";
 import { useVisibilityRefetch } from "@/hooks/useVisibilityRefetch";
 import { getLatestCourseProgress, CourseProgress } from "@/lib/courseProgress";
+import { SCHOOLS, courseCategoryUrl } from "@/lib/courseCategories";
 import {
   ShoppingBag, Moon, Sun, LogOut, GraduationCap,
   ArrowRight, Play, ChevronRight,
 
 } from "lucide-react";
-
-interface Course {
-  id: string;
-  title: string;
-  description: string | null;
-  category: string | null;
-  duration: string | null;
-}
 
 interface Product {
   id: string;
@@ -37,16 +30,11 @@ export function DashboardScreen() {
   const { user, isDarkMode, toggleDarkMode, isSwahili, refreshUser, logout } = useApp();
   usePageMeta('Home', 'Continue learning climate courses and discover sustainable products on EcoSwarm.');
 
-  const [courses, setCourses] = useState<Course[]>([]);
   const [products, setProducts] = useState<Product[]>([]);
   const [progress, setProgress] = useState<CourseProgress | null>(null);
 
   const loadFeed = useCallback(async () => {
-    const [coursesRes, productsRes] = await Promise.all([
-      supabase.from("courses").select("id,title,description,category,duration").order("created_at", { ascending: false }).limit(8),
-      supabase.from("products").select("id,product_name,price,media_url,org_name").order("created_at", { ascending: false }).limit(8),
-    ]);
-    setCourses((coursesRes.data as Course[]) || []);
+    const productsRes = await supabase.from("products").select("id,product_name,price,media_url,org_name").order("created_at", { ascending: false }).limit(8);
     setProducts((productsRes.data as Product[]) || []);
     setProgress(getLatestCourseProgress());
   }, []);
@@ -77,7 +65,6 @@ export function DashboardScreen() {
     ? Math.min(Math.round(((resumeCourse.section + 1) / Math.max(resumeCourse.total, 1)) * 100), 100)
     : 0;
 
-  const newCourses = courses.filter((c) => c.id !== resumeCourse?.courseId);
 
 
   return (
@@ -153,38 +140,38 @@ export function DashboardScreen() {
           )}
         </section>
 
-        {/* New courses for you */}
-        {newCourses.length > 0 && (
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold text-foreground">
-                {isSwahili ? "Kozi Mpya Kwako" : "New courses for you"}
-              </h2>
-              <button onClick={() => navigate("/tools")} className="text-xs font-medium text-primary inline-flex items-center">
-                {isSwahili ? "Zote" : "See all"} <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-4 px-4 pb-1 snap-x">
-              {newCourses.map((c) => (
-                <button
-                  key={c.id}
-                  onClick={() => navigate(`/module/${c.id}`)}
-                  className="eco-card p-4 w-[15rem] flex-shrink-0 text-left snap-start"
+        {/* The five schools */}
+        <section aria-labelledby="dashboard-schools-title">
+          <div className="flex items-center justify-between mb-3">
+            <h2 id="dashboard-schools-title" className="font-semibold text-foreground">
+              {isSwahili ? "Shule za Climate Academy" : "Climate Academy schools"}
+            </h2>
+            <Link to="/tools" className="text-xs font-medium text-primary inline-flex items-center">
+              {isSwahili ? "Kozi zote" : "All courses"} <ChevronRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {SCHOOLS.map((school) => (
+              <Link
+                key={school.letter}
+                to={courseCategoryUrl(school.name)}
+                className="eco-card p-4 flex items-start gap-3 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span
+                  aria-hidden="true"
+                  className="w-11 h-11 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-lg font-black flex-shrink-0"
                 >
-                  <div className="w-9 h-9 rounded-xl eco-gradient-bg flex items-center justify-center mb-3">
-                    <GraduationCap className="w-4.5 h-4.5 text-primary-foreground" />
-                  </div>
-                  <h3 className="font-semibold text-sm text-foreground leading-snug line-clamp-2 mb-1">{c.title}</h3>
-                  <p className="text-xs text-muted-foreground line-clamp-2">{c.description}</p>
-                  <div className="flex items-center gap-2 mt-3">
-                    {c.category && <span className="eco-badge text-[10px]">{c.category}</span>}
-                    {c.duration && <span className="text-[10px] text-muted-foreground">{c.duration}</span>}
-                  </div>
-                </button>
-              ))}
-            </div>
-          </section>
-        )}
+                  {school.letter}
+                </span>
+                <span className="flex-1 min-w-0">
+                  <span className="block font-semibold text-sm text-foreground leading-snug">{school.name}</span>
+                  <span className="block text-xs text-muted-foreground mt-1">{school.focus}</span>
+                </span>
+                <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-1" aria-hidden="true" />
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* Fresh in EcoMarket */}
         {products.length > 0 && (

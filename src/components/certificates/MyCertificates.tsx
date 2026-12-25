@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { generateCertificatePdf } from '@/lib/certificatePdf';
 import { DigitalCertificate } from '@/components/certificates/DigitalCertificate';
 import { Pagination } from '@/components/common/Pagination';
+import { issuingSchool } from '@/lib/courseCategories';
 
 const CERTS_PER_PAGE = 5;
 
@@ -13,6 +14,7 @@ interface CertRecord {
   module_id: string;
   completed_at: string;
   courseTitle: string;
+  schoolName: string | null;
 }
 
 interface MyCertificatesProps {
@@ -42,15 +44,18 @@ export function MyCertificates({ userId, userName, isSwahili }: MyCertificatesPr
       const moduleIds = [...new Set(completions.map(c => c.module_id))];
       const { data: courses } = await supabase
         .from('courses')
-        .select('id, title')
+        .select('id, title, category')
         .in('id', moduleIds);
 
-      const courseMap = new Map(courses?.map(c => [c.id, c.title]) || []);
+      const courseMap = new Map(courses?.map(c => [c.id, c]) || []);
 
       setCerts(
         completions
           .filter(c => courseMap.has(c.module_id))
-          .map(c => ({ ...c, courseTitle: courseMap.get(c.module_id) as string }))
+          .map(c => {
+            const course = courseMap.get(c.module_id)!;
+            return { ...c, courseTitle: course.title, schoolName: issuingSchool(course.category) };
+          })
       );
       setLoading(false);
     })();
@@ -76,6 +81,7 @@ export function MyCertificates({ userId, userName, isSwahili }: MyCertificatesPr
         courseTitle: cert.courseTitle,
         completionDate: dateStr,
         certId: cert.id,
+        schoolName: cert.schoolName,
       });
     } finally {
       setDownloading(null);
@@ -147,7 +153,9 @@ export function MyCertificates({ userId, userName, isSwahili }: MyCertificatesPr
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-foreground text-sm truncate">{cert.courseTitle}</p>
-                    <p className="text-xs text-muted-foreground">{dateStr}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {cert.schoolName ? `${cert.schoolName} · ${dateStr}` : dateStr}
+                    </p>
                   </div>
                   <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${isExpanded ? 'rotate-90' : ''}`} />
                 </button>
@@ -167,6 +175,7 @@ export function MyCertificates({ userId, userName, isSwahili }: MyCertificatesPr
                           courseTitle={cert.courseTitle}
                           completionDate={dateStr}
                           certId={cert.id}
+                          schoolName={cert.schoolName}
                         />
 
                         {/* Action buttons */}

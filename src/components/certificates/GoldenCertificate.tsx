@@ -4,17 +4,20 @@ import { Award, Download, Share2, ExternalLink, X, Linkedin, Check } from 'lucid
 import { Confetti } from '@/components/common/Confetti';
 import { generateCertificatePdf } from '@/lib/certificatePdf';
 import { DigitalCertificate } from '@/components/certificates/DigitalCertificate';
+import { CourseRecommendations } from '@/components/commerce/CourseRecommendations';
 
 interface GoldenCertificateProps {
   userName: string;
   courseTitle: string;
   completionDate: Date;
   certId: string;
+  /** The course's school, shown on the certificate and used to suggest shop items. */
+  schoolName?: string | null;
   points?: number;
   onClose: () => void;
 }
 
-export function GoldenCertificate({ userName, courseTitle, completionDate, certId, onClose }: GoldenCertificateProps) {
+export function GoldenCertificate({ userName, courseTitle, completionDate, certId, schoolName, onClose }: GoldenCertificateProps) {
   const [showConfetti] = useState(true);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -51,7 +54,7 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      await generateCertificatePdf({ userName, courseTitle, completionDate: dateStr, certId });
+      await generateCertificatePdf({ userName, courseTitle, completionDate: dateStr, certId, schoolName });
     } finally {
       setDownloading(false);
     }
@@ -92,6 +95,7 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
             courseTitle={courseTitle}
             completionDate={dateStr}
             certId={certId}
+            schoolName={schoolName}
           />
         </motion.div>
 
@@ -149,6 +153,10 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
             Back to Climate Academy
           </button>
         </motion.div>
+
+        <div className="w-full max-w-md mt-8 pb-8">
+          <CourseRecommendations category={schoolName} />
+        </div>
       </div>
     </div>
   );

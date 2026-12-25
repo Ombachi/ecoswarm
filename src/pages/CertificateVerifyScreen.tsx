@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { CheckCircle, XCircle, Loader2, ExternalLink } from 'lucide-react';
 import { DigitalCertificate } from '@/components/certificates/DigitalCertificate';
+import { issuingSchool } from '@/lib/courseCategories';
 
 interface CertData {
   user_id: string;
@@ -10,6 +11,7 @@ interface CertData {
   completed_at: string;
   userName?: string;
   courseTitle?: string;
+  schoolName?: string | null;
 }
 
 export function CertificateVerifyScreen() {
@@ -41,7 +43,7 @@ export function CertificateVerifyScreen() {
         // Fetch course title
         const { data: course } = await supabase
           .from('courses')
-          .select('title')
+          .select('title, category')
           .eq('id', data.module_id)
           .maybeSingle();
 
@@ -49,6 +51,7 @@ export function CertificateVerifyScreen() {
           ...data,
           userName: profile?.name || 'EcoSwarm Member',
           courseTitle: course?.title || 'EcoSwarm Course',
+          schoolName: issuingSchool(course?.category),
         });
       } catch {
         setNotFound(true);
@@ -86,7 +89,8 @@ export function CertificateVerifyScreen() {
     };
 
     const title = `${cert.userName} completed "${cert.courseTitle}" — EcoSwarm Certificate`;
-    const desc = `Verified EcoSwarm Climate Academy certificate for completing "${cert.courseTitle}". View and verify this achievement.`;
+    const issuer = cert.schoolName ? `${cert.schoolName}, EcoSwarm Climate Academy` : 'EcoSwarm Climate Academy';
+    const desc = `Verified certificate from the ${issuer} for completing "${cert.courseTitle}". View and verify this achievement.`;
     const url = `${window.location.origin}/verify/${certId}`;
 
     document.title = title;
@@ -139,7 +143,11 @@ export function CertificateVerifyScreen() {
         <div className="text-center mb-6">
           <CheckCircle className="w-14 h-14 text-emerald-500 mx-auto mb-3" />
           <h1 className="text-2xl font-bold text-foreground">Certificate Verified</h1>
-          <p className="text-muted-foreground text-sm mt-1">This is a legitimate EcoSwarm Climate Academy certificate.</p>
+          <p className="text-muted-foreground text-sm mt-1">
+            {cert?.schoolName
+              ? `This is a legitimate certificate issued by the ${cert.schoolName}, EcoSwarm Climate Academy.`
+              : 'This is a legitimate EcoSwarm Climate Academy certificate.'}
+          </p>
         </div>
 
         <DigitalCertificate
@@ -147,6 +155,7 @@ export function CertificateVerifyScreen() {
           courseTitle={cert?.courseTitle || ''}
           completionDate={dateStr}
           certId={certId || ''}
+          schoolName={cert?.schoolName}
         />
 
         <div className="flex items-center justify-center mt-6">
