@@ -22,3 +22,8 @@
 - [x] Add landing-page team training form for group billing, custom cohorts and invoice requests
 - [x] Use explicit email handoff without contacting or writing to the unavailable database
 - [ ] Verify form validation, email draft content and mobile/desktop presentation
+
+## Official logo and merchandise samples
+- [ ] Package the existing bee-and-leaf symbol as the official EcoSwarm logo with print-ready files
+- [ ] Generate and inspect sample EcoMerch and sustainable-product concepts using the official logo
+- [ ] Explain how printers should use the logo files on merchandise
