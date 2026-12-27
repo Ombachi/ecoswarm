@@ -226,6 +226,28 @@
   .hide-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Horizontal filter rows that show a slim scroll bar */
+  .pill-scroll {
+    overflow-x: auto;
+    padding-bottom: 0.625rem;
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--primary) / 0.55) hsl(var(--muted));
+  }
+
+  .pill-scroll::-webkit-scrollbar {
+    height: 8px;
+  }
+
+  .pill-scroll::-webkit-scrollbar-track {
+    background: hsl(var(--muted));
+    border-radius: 9999px;
+  }
+
+  .pill-scroll::-webkit-scrollbar-thumb {
+    background: hsl(var(--primary) / 0.55);
+    border-radius: 9999px;
+  }
 }
 
 /* Animations */

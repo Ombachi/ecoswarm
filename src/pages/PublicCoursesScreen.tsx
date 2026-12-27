@@ -68,7 +68,7 @@ export function PublicCoursesScreen() {
               <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search courses" className="pl-9" />
             </div>
           </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto hide-scrollbar">
+          <div className="mt-4 flex gap-2 pill-scroll">
             {cats.map((c) => (
               <Button
                 variant="outline"

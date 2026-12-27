@@ -24,3 +24,5 @@ verify_jwt = false
 
 [functions.admin-user-actions]
 verify_jwt = false
+[functions.send-training-enquiry]
+verify_jwt = false

@@ -149,3 +149,83 @@ export async function generateCertificatePdf(data: CertificateData): Promise<voi
 
   doc.save(`EcoSwarm-Certificate-${data.certId.slice(0, 8)}.pdf`);
 }
+
+
+interface CredentialData {
+  userName: string;
+  credential: string;
+  schoolName: string;
+  courseTitles: string[];
+  awardedDate: string;
+}
+
+/** Gold school credential, awarded for passing every course in a school. */
+export async function generateCredentialPdf(data: CredentialData): Promise<void> {
+  const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+  const W = 297;
+  const H = 210;
+  const gold: [number, number, number] = [190, 160, 70];
+
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, W, H, 'F');
+  doc.setFillColor(...gold);
+  doc.rect(0, 0, W, 6, 'F');
+  doc.rect(0, H - 6, W, 6, 'F');
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(1.4);
+  doc.rect(10, 12, W - 20, H - 24, 'S');
+  doc.setDrawColor(23, 79, 43);
+  doc.setLineWidth(0.3);
+  doc.rect(14, 16, W - 28, H - 32, 'S');
+
+  const logo = await loadImageAsDataUrl('/pwa-icon-512.png');
+  if (logo) doc.addImage(logo, 'PNG', W / 2 - 10, 21, 20, 20);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(11);
+  doc.setTextColor(23, 79, 43);
+  doc.text('ECOSWARM CLIMATE ACADEMY', W / 2, 48, { align: 'center' });
+
+  doc.setFontSize(22);
+  doc.setTextColor(30, 30, 30);
+  const titleLines = doc.splitTextToSize(data.credential.toUpperCase(), W - 70) as string[];
+  doc.text(titleLines, W / 2, 61, { align: 'center' });
+  let y = 61 + titleLines.length * 9;
+
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.6);
+  doc.line(W / 2 - 30, y - 4, W / 2 + 30, y - 4);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 120, 120);
+  doc.text('Awarded to', W / 2, y + 5, { align: 'center' });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(28);
+  doc.setTextColor(25, 25, 25);
+  doc.text(data.userName, W / 2, y + 19, { align: 'center' });
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(11);
+  doc.setTextColor(120, 120, 120);
+  doc.text(`for passing all ${data.courseTitles.length} courses of the ${data.schoolName}`, W / 2, y + 29, { align: 'center' });
+
+  doc.setFontSize(9);
+  doc.setTextColor(70, 70, 70);
+  const courseLines = doc.splitTextToSize(data.courseTitles.join('  \u2022  '), W - 80) as string[];
+  doc.text(courseLines.slice(0, 5), W / 2, y + 39, { align: 'center' });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(40, 40, 40);
+  doc.text('Date awarded', 25, H - 30);
+  doc.text('Issuing organization', W - 25, H - 30, { align: 'right' });
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(110, 110, 110);
+  doc.text(data.awardedDate, 25, H - 25);
+  doc.text('EcoSwarm Climate Academy', W - 25, H - 25, { align: 'right' });
+  doc.text('ecoswarm.co.ke', W - 25, H - 20, { align: 'right' });
+
+  doc.save(`EcoSwarm-${data.credential.replace(/[^A-Za-z0-9]+/g, '-')}.pdf`);
+}

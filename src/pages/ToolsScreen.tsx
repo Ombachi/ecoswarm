@@ -93,7 +93,7 @@ export function ToolsScreen() {
               className="pl-9"
             />
           </div>
-          <div className="mt-4 flex gap-2 overflow-x-auto hide-scrollbar -mx-4 px-4">
+          <div className="mt-4 flex gap-2 pill-scroll">
             {pills.map((pill) => (
               <Button
                 key={pill}

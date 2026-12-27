@@ -35,14 +35,14 @@ export function LandingPage() {
       {/* ── Learn: Climate Academy Courses ── */}
       <CoursesPreview />
 
-      {/* ── Corporate climate and ESG training ── */}
-      <CorporateTrainingSection />
-
       {/* ── Shop: Products that don't cost the planet ── */}
       <MarketHighlights />
 
       {/* ── Live the change ── */}
       <LiveTheChange />
+
+      {/* ── Team training contact form ── */}
+      <CorporateTrainingSection />
 
       {/* ── FAQ ── */}
       <LandingFAQ />
