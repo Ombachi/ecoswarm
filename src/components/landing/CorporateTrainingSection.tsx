@@ -195,7 +195,7 @@ export function CorporateTrainingSection() {
                       {error("company")}
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="training-phone">Phone number (optional)</Label>
+                      <Label htmlFor="training-phone">Phone number </Label>
                       <Input
                         {...inputProps("phone")}
                         type="tel"
@@ -244,13 +244,6 @@ export function CorporateTrainingSection() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="training-message">Message (optional)</Label>
-                    <Textarea
-                      {...inputProps("message")}
-                      maxLength={1000}
-                      rows={3}
-                      value={values.message}
-                      onChange={(e) => update("message", e.target.value)}
                     />
                     {error("message")}
                   </div>
@@ -285,10 +278,6 @@ export function CorporateTrainingSection() {
                     )}
                   </Button>
                   <p className="text-xs text-muted-foreground">
-                    We only use your details to reply to this request.{" "}
-                    <Link to="/privacy-policy" className="underline underline-offset-2">
-                      Privacy Policy
-                    </Link>
                   </p>
                 </form>
               </>
