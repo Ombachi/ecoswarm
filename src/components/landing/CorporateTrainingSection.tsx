@@ -126,10 +126,7 @@ export function CorporateTrainingSection() {
                 </li>
               ))}
             </ul>
-            <p className="text-xs text-primary-foreground/75 mt-8 leading-relaxed">
-              Training scope, availability, pricing and payment arrangements are agreed after your enquiry. No payment
-              is taken here.
-            </p>
+            <p className="text-xs text-primary-foreground/75 mt-8 leading-relaxed"></p>
           </div>
 
           <div className="lg:col-span-3 p-6 sm:p-8 lg:p-10 min-w-0">
@@ -243,9 +240,7 @@ export function CorporateTrainingSection() {
                       {error("focus")}
                     </div>
                   </div>
-                  <div className="space-y-2">
-                    {error("message")}
-                  </div>
+                  <div className="space-y-2">{error("message")}</div>
                   <input
                     type="text"
                     name="website"
@@ -276,8 +271,7 @@ export function CorporateTrainingSection() {
                       </>
                     )}
                   </Button>
-                  <p className="text-xs text-muted-foreground">
-                  </p>
+                  <p className="text-xs text-muted-foreground"></p>
                 </form>
               </>
             )}
