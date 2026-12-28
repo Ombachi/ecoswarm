@@ -18,7 +18,7 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 const sections = [
   {
-  {
+    icon: Shield,
     title: "1. Regulatory framework and data controller",
     intro: "EcoSwarm values your privacy and is committed to protecting your personal data in full compliance with the Kenya Data Protection Act, 2019 (KDPA).",
     items: [
@@ -28,6 +28,7 @@ const sections = [
     ],
   },
   {
+    icon: Database,
     title: "2. Information we collect",
     intro: "We collect only the information necessary to provide education, deliver physical orders, issue credentials, and support corporate training:",
     items: [
@@ -39,6 +40,7 @@ const sections = [
     ],
   },
   {
+    icon: UserCheck,
     title: "3. How we use your data",
     intro: "Your information is processed strictly for legitimate operational purposes:",
     items: [
@@ -51,6 +53,7 @@ const sections = [
     note: "EcoSwarm does not sell, rent, or trade your personal information to third-party advertisers or brokers.",
   },
   {
+    icon: GraduationCap,
     title: "4. Public certificate and diploma verification",
     intro: "EcoSwarm certificates and Executive Diplomas feature QR codes and unique verification links designed for employer and stakeholder transparency:",
     items: [
@@ -59,6 +62,7 @@ const sections = [
     ],
   },
   {
+    icon: ShoppingBag,
     title: "5. Data sharing and service providers",
     intro: "We share data with external parties only where strictly required to deliver our services:",
     items: [
@@ -69,6 +73,7 @@ const sections = [
     ],
   },
   {
+    icon: Lock,
     title: "6. Data retention and security",
     intro: "We implement technical and organizational safeguards to prevent unauthorized access, loss, or alteration:",
     items: [
@@ -78,6 +83,7 @@ const sections = [
     ],
   },
   {
+    icon: Eye,
     title: "7. Your rights under the Kenya Data Protection Act",
     intro: "Under the KDPA (2019), Kenyan citizens and residents enjoy enforceable data rights:",
     items: [
@@ -89,6 +95,7 @@ const sections = [
     ],
   },
   {
+    icon: Mail,
     title: "8. Contacting the Data Protection Office",
     intro: "To exercise any statutory right or submit an inquiry regarding our data handling practices:",
     items: [

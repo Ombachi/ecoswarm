@@ -6,8 +6,6 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 const terms = [
   {
-   export const updatedTerms = [
-  {
     title: "1. Acceptance of these terms",
     paragraphs: [
       "By accessing or using EcoSwarm, you agree to these Terms of Service and our Privacy Policy. If you do not agree, do not use the platform.",
