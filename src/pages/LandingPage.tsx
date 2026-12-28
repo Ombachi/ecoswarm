@@ -31,7 +31,6 @@ export function LandingPage() {
       {/* ── Hero ── */}
       <PremiumHero />
 
-
       {/* ── Learn: Climate Academy Courses ── */}
       <CoursesPreview />
 
@@ -56,16 +55,24 @@ export function LandingPage() {
             viewport={{ once: true }}
             className="bg-primary rounded-3xl p-8 md:p-14 text-center text-primary-foreground"
           >
-            <h2 className="text-3xl md:text-4xl font-black mb-4">Ready to Learn & Shop Green?</h2>
+            <h2 className="text-3xl md:text-4xl font-black mb-4">Earn your Climate Academy Diploma</h2>
             <p className="text-primary-foreground/80 max-w-lg mx-auto mb-8">
-              Join EcoSwarm and turn climate curiosity into everyday action.
+              Join forward-thinking professionals and community leaders across Kenya.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
-              <Button size="lg" onClick={() => navigate("/signup")} className="bg-card text-primary hover:bg-card/90 border-0 gap-2 font-bold">
+              <Button
+                size="lg"
+                onClick={() => navigate("/signup")}
+                className="bg-card text-primary hover:bg-card/90 border-0 gap-2 font-bold"
+              >
                 Get Started <ArrowRight className="w-4 h-4" />
               </Button>
-              <Button size="lg" variant="outline" onClick={() => navigate("/login")}
-                className="border-primary-foreground text-primary-foreground bg-primary-foreground/10 hover:bg-primary-foreground/20 font-bold">
+              <Button
+                size="lg"
+                variant="outline"
+                onClick={() => navigate("/login")}
+                className="border-primary-foreground text-primary-foreground bg-primary-foreground/10 hover:bg-primary-foreground/20 font-bold"
+              >
                 Sign In
               </Button>
             </div>
