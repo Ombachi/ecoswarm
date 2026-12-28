@@ -28,3 +28,8 @@ jobs:
         run: supabase functions deploy generate-course-content --project-ref ${{ secrets.SUPABASE_PROJECT_ID }} --yes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+                - name: Deploy send-training-enquiry
+        run: supabase functions deploy send-training-enquiry --no-verify-jwt --project-ref ${{ secrets.SUPABASE_PROJECT_ID }} --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+
