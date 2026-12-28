@@ -89,9 +89,7 @@ export function CorporateTrainingSection() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-5 rounded-3xl border border-border overflow-hidden bg-card">
           <div className="lg:col-span-2 bg-primary text-primary-foreground p-6 sm:p-8 lg:p-10">
-            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest mb-6">
-              <Building2 className="w-4 h-4" aria-hidden="true" /> For organisations
-            </span>
+            <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest mb-6"></span>
             <h2
               id="corporate-training-heading"
               className="text-3xl sm:text-4xl font-black tracking-tight leading-tight"
