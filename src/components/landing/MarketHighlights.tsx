@@ -39,15 +39,9 @@ export function MarketHighlights() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-12">
           <div className="max-w-2xl">
-            <span className="eco-badge mb-4 inline-flex">
-              <ShoppingBag className="w-3.5 h-3.5" /> EcoMarket
-            </span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight">
-              Products that don't cost the planet
-            </h2>
-            <p className="text-muted-foreground mt-3 md:text-lg">
-              Vetted eco-friendly products from Kenyan makers, paid for securely with M-Pesa.
-            </p>
+            <span className="eco-badge mb-4 inline-flex"></span>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight">Products that don't cost the planet</h2>
+            <p className="text-muted-foreground mt-3 md:text-lg">Vetted eco-friendly products</p>
           </div>
           <Button onClick={() => go("/ecomarket")}>
             Shop now <ArrowRight className="w-4 h-4 ml-1" />
@@ -84,16 +78,12 @@ export function MarketHighlights() {
                 <h3 className="font-bold leading-snug mb-1">{p.product_name}</h3>
                 <p className="text-sm text-muted-foreground line-clamp-2 flex-1">{p.description}</p>
                 {p.org_name && <p className="text-xs text-muted-foreground mt-1">by {p.org_name}</p>}
-                <p className="mt-3 text-lg font-black text-primary">
-                  KSh {Number(p.price).toLocaleString()}
-                </p>
+                <p className="mt-3 text-lg font-black text-primary">KSh {Number(p.price).toLocaleString()}</p>
                 <div className="mt-3 grid grid-cols-2 gap-2">
                   <Button variant="outline" onClick={() => setPreview(p)}>
                     <Eye className="w-4 h-4 mr-1" /> Preview
                   </Button>
-                  <Button onClick={() => go(`/ecomarket?buy=${p.id}`)}>
-                    Buy with M-Pesa
-                  </Button>
+                  <Button onClick={() => go(`/ecomarket?buy=${p.id}`)}>Buy with M-Pesa</Button>
                 </div>
               </div>
             </motion.article>
@@ -106,7 +96,11 @@ export function MarketHighlights() {
           {preview && (
             <>
               {preview.media_url && (
-                <img src={preview.media_url} alt={preview.product_name} className="w-full aspect-[4/3] object-cover rounded-xl" />
+                <img
+                  src={preview.media_url}
+                  alt={preview.product_name}
+                  className="w-full aspect-[4/3] object-cover rounded-xl"
+                />
               )}
               <DialogHeader>
                 <DialogTitle>{preview.product_name}</DialogTitle>
