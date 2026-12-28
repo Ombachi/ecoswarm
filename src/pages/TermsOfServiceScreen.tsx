@@ -124,7 +124,7 @@ export function TermsOfServiceScreen() {
               <p className="mt-3 max-w-2xl text-muted-foreground">
                 The terms for learning through the Climate Academy and purchasing sustainable products through EcoMarket.
               </p>
-              <p className="mt-3 text-sm text-muted-foreground">Last updated: 6 October 2026</p>
+              <p className="mt-3 text-sm text-muted-foreground">Last updated: 28 December 2026</p>
             </div>
           </div>
         </div>
@@ -133,14 +133,6 @@ export function TermsOfServiceScreen() {
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="mb-10 grid gap-4 sm:grid-cols-2">
           <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-            <BookOpen className="h-5 w-5 shrink-0 text-primary" />
-            <p className="text-sm font-medium text-foreground">Learn through courses and earn verifiable completion certificates.</p>
-          </div>
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-            <ShoppingBag className="h-5 w-5 shrink-0 text-primary" />
-            <p className="text-sm font-medium text-foreground">Shop sustainable goods and pay securely through M-Pesa.</p>
-          </div>
-        </div>
 
         <article className="space-y-9">
           {terms.map((term) => (
