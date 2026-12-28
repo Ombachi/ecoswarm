@@ -142,6 +142,7 @@ export function PrivacyPolicyScreen() {
         <div className="mb-10 border-l-4 border-primary pl-5">
           <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
             <BookOpen className="h-5 w-5 text-primary" />
+          </div>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
