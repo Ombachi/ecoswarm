@@ -19,7 +19,6 @@ const faqs: FAQItem[] = [
     a: "Yes. Individual foundational courses are open to all registered learners at no cost. You only need a free EcoSwarm account to start learning and earning shareable digital certificates.",
   },
   {
-,
     q: "Can organizations train their workforce or ESG teams?",
     a: "Yes. Through our 'Train Your Team' program, we provide corporate cohorts, team progress tracking, tailored sustainability and ESG curriculum, and consolidated invoice billing for businesses across East Africa.",
   },
@@ -56,9 +55,6 @@ export function LandingFAQ() {
             >
               <AccordionTrigger className="text-left font-semibold text-foreground py-4 hover:no-underline hover:text-primary transition-colors">
                 <span className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
-                    [{f.category}]
-                  </span>
                   {f.q}
                 </span>
               </AccordionTrigger>
