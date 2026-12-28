@@ -137,8 +137,8 @@ export function PrivacyPolicyScreen() {
           </div>
         </div>
       </header>
-        </div>
 
+      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="grid gap-5 md:grid-cols-2">
           {sections.map((section) => (
             <section key={section.title} className="rounded-lg border border-border bg-card p-5 sm:p-6">
