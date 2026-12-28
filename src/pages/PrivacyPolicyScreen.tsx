@@ -142,11 +142,6 @@ export function PrivacyPolicyScreen() {
         <div className="mb-10 border-l-4 border-primary pl-5">
           <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
             <BookOpen className="h-5 w-5 text-primary" />
-            Privacy in plain language
-          </div>
-          <p className="text-sm leading-7 text-muted-foreground sm:text-base">
-            EcoSwarm uses your information to help you learn, receive certificates, buy sustainable products, and manage your orders. We collect only what is reasonably needed for those services and our legal obligations.
-          </p>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
