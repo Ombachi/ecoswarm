@@ -81,7 +81,7 @@ serve(async (req) => {
     if (!response.ok) {
       const errText = await response.text();
       console.error("Gemini API error:", response.status, errText);
-      return new Response(JSON.stringify({ error: `AI error: ${response.status}` }), {
+     return new Response(JSON.stringify({ error: `AI error: ${response.status} - ${errText}` }), {
         status: response.status,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
