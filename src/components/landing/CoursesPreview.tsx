@@ -12,10 +12,8 @@ export function CoursesPreview() {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-8 md:mb-12">
           <div className="max-w-2xl">
-            <span className="eco-badge mb-4 inline-flex">
-              <GraduationCap className="w-3.5 h-3.5" /> Climate Academy
-            </span>
-            <h2 className="text-3xl md:text-4xl font-black tracking-tight">Five schools, one Climate Academy</h2>
+            <span className="eco-badge mb-4 inline-flex"></span>
+            <h2 className="text-3xl md:text-4xl font-black tracking-tight">Ecoswarm Climate Academy</h2>
             <p className="text-muted-foreground mt-3 md:text-lg">
               Choose a school, take its courses and earn a certificate for each one you pass.
             </p>
