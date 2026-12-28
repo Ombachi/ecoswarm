@@ -151,7 +151,7 @@ Deno.serve(async (req) => {
     const resp = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ model: "gemini-2.0-flash", messages, tools, tool_choice }),
+      body: JSON.stringify({ model: "gemini-1.5-flash", messages, tools, tool_choice }),
     });
 
     if (!resp.ok) {
