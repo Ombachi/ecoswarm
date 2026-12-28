@@ -132,17 +132,11 @@ export function PrivacyPolicyScreen() {
               <p className="mt-3 max-w-2xl text-muted-foreground">
                 How we collect, use, protect, and retain information across the Climate Academy and EcoMarket.
               </p>
-              <p className="mt-3 text-sm text-muted-foreground">Last updated: 6 October 2026</p>
+              <p className="mt-3 text-sm text-muted-foreground">Last updated: 28 December 2026</p>
             </div>
           </div>
         </div>
       </header>
-
-      <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mb-10 border-l-4 border-primary pl-5">
-          <div className="mb-2 flex items-center gap-2 font-semibold text-foreground">
-            <BookOpen className="h-5 w-5 text-primary" />
-          </div>
         </div>
 
         <div className="grid gap-5 md:grid-cols-2">
