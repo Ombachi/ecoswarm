@@ -131,9 +131,6 @@ export function TermsOfServiceScreen() {
       </header>
 
       <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="mb-10 grid gap-4 sm:grid-cols-2">
-          <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-4">
-
         <article className="space-y-9">
           {terms.map((term) => (
             <section key={term.title} className="border-b border-border pb-9 last:border-0">
