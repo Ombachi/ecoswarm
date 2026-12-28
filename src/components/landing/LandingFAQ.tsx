@@ -3,37 +3,31 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 interface FAQItem {
   q: string;
   a: string;
-  category: "Academy & Credentials" | "Corporate Training" | "EcoMarket & Orders";
 }
 
 const faqs: FAQItem[] = [
   {
-    category: "Academy & Credentials",
     q: "How do individual courses and certificates work?",
     a: "Each course consists of practical, self-paced reading modules followed by a short assessment. Scoring 70% or higher earns an instant digital Certificate of Completion complete with a tamper-proof verification link and QR code.",
   },
   {
-    category: "Academy & Credentials",
     q: "What is a School Diploma or Executive Credential?",
     a: "When you successfully complete all prescribed courses within one of our five specialized Schools (A through E), the academy issues an overarching credential—such as the School Diploma in Climate Literacy or the Executive Credential in Green Enterprise & ESG.",
   },
   {
-    category: "Academy & Credentials",
     q: "Are the foundational courses free?",
     a: "Yes. Individual foundational courses are open to all registered learners at no cost. You only need a free EcoSwarm account to start learning and earning shareable digital certificates.",
   },
   {
-    category: "Corporate Training",
+,
     q: "Can organizations train their workforce or ESG teams?",
     a: "Yes. Through our 'Train Your Team' program, we provide corporate cohorts, team progress tracking, tailored sustainability and ESG curriculum, and consolidated invoice billing for businesses across East Africa.",
   },
   {
-    category: "EcoMarket & Orders",
     q: "How do I purchase items from the EcoMarket and EcoMerch?",
     a: "Select your chosen product, click Buy, enter your delivery details, and approve the instant M-Pesa STK push prompt on your phone. All transactions are securely processed in Kenya Shillings (KES).",
   },
   {
-    category: "EcoMarket & Orders",
     q: "How are shipping, delivery, and refunds handled?",
     a: "Orders are dispatched centrally through our fulfillment desk, with delivery details confirmed via SMS or phone. If an item arrives damaged or defective, report it within 7 days via your Orders tab or at hello@ecoswarm.co.ke for an immediate replacement or M-Pesa refund.",
   },
@@ -45,7 +39,6 @@ export function LandingFAQ() {
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-10 md:mb-14">
           <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full inline-block mb-3">
-            Got Questions?
           </span>
           <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">Frequently Asked Questions</h2>
           <p className="text-muted-foreground mt-3 text-base md:text-lg max-w-xl mx-auto">
