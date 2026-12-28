@@ -6,107 +6,97 @@ import { usePageMeta } from "@/hooks/usePageMeta";
 
 const terms = [
   {
+   export const updatedTerms = [
+  {
     title: "1. Acceptance of these terms",
     paragraphs: [
-      "By accessing or using EcoSwarm, you agree to these Terms of Service and our Privacy Policy. If you do not agree, do not use the service.",
-      "You must be legally able to enter into these terms. If you use EcoSwarm for an organisation, you confirm that you have authority to act for it.",
+      "By accessing or using EcoSwarm, you agree to these Terms of Service and our Privacy Policy. If you do not agree, do not use the platform.",
+      "You must be legally competent to enter into these terms. If you access or purchase corporate training packages on behalf of an organisation, company, or institution, you confirm that you hold full legal authority to bind that organisation.",
     ],
   },
   {
     title: "2. What EcoSwarm provides",
-    paragraphs: ["EcoSwarm is a Kenyan education and sustainable-commerce platform. Its services include:"],
+    paragraphs: [
+      "EcoSwarm is an integrated Kenyan climate education and sustainable-commerce platform operating under Kenyan law. Services include:",
+    ],
     items: [
-      "Climate Academy courses, lessons, quizzes, progress tracking, and completion certificates.",
-      "EcoMarket product discovery, seller information, product enquiries, orders, coupons, and M-Pesa payment support.",
-      "Account, purchase, certificate, and support tools related to those services.",
+      "Climate Academy learning tracks across five specialised Schools (Schools A through E), module assessments, interactive quizzes, progress tracking, and verifiable completion certificates.",
+      "Executive Diplomas awarded upon full completion of all prescribed courses within a designated Climate School.",
+      "Corporate ESG training packages, bespoke workforce cohorts, team analytics, and corporate invoicing.",
+      "Curated EcoMarket and EcoMerch products, sustainable field equipment, and official order fulfilment powered by Safaricom Daraja M-Pesa checkout.",
     ],
   },
   {
-    title: "3. Accounts and eligibility",
+    title: "3. Accounts and security",
     paragraphs: [
-      "You agree to provide accurate information, keep it current, protect your sign-in details, and promptly tell us if you suspect unauthorised account use.",
-      "You are responsible for activity carried out through your account. We may request additional information where needed to prevent fraud, confirm a transaction, or meet a legal obligation.",
+      "You must provide accurate, current, and complete registration information and keep your contact details updated.",
+      "You are solely responsible for all activities occurring under your account and for safeguarding your login credentials. You must immediately notify EcoSwarm at hello@ecoswarm.co.ke of any unauthorised access or security incident.",
     ],
   },
   {
-    title: "4. Climate Academy courses",
+    title: "4. Academy learning and academic integrity",
     paragraphs: [
-      "Course descriptions, availability, length, assessments, and completion requirements may differ by course and may be updated to keep learning materials accurate.",
-      "Your access is personal unless a course or organisation agreement states otherwise. You may not copy, resell, republish, scrape, or distribute course materials without written permission from the rights holder.",
+      "Climate Academy courses, video content, reading materials, and quizzes are provided for personal and authorized organisational learning.",
+      "To earn an official course certificate or School Executive Diploma, learners must independently achieve a minimum assessment score of 70%.",
+      "Proxy quiz completion, assessment tampering, automated scraping, or misrepresentation of academic credentials is strictly prohibited and constitutes grounds for immediate revocation of issued certificates and account suspension.",
+      "While EcoSwarm designs its curricula around international ESG reporting frameworks (such as IFRS S1/S2 and GHG Protocol), completion of an EcoSwarm course does not substitute for independent certified audits or formal legal counsel.",
     ],
   },
   {
-    title: "5. Certificates",
+    title: "5. Corporate training and group cohorts",
     paragraphs: [
-      "A certificate records completion of the stated EcoSwarm course requirements. It is not a university degree, professional licence, or guarantee of employment unless its course page expressly says otherwise.",
-      "Certificates may include a public credential ID or verification link. We may correct, withdraw, or reissue a certificate that was created in error, obtained dishonestly, or altered after issue.",
+      "Corporate cohorts, custom curricula, and enterprise licenses are governed by individual written proposals or master service agreements alongside these terms.",
+      "Unless otherwise agreed in writing, enterprise invoices are payable upon receipt or under approved net terms. EcoSwarm reserves the right to withhold cohort certificates or suspend dashboard access in the event of overdue corporate settlements.",
     ],
   },
   {
-    title: "6. EcoMarket products and sellers",
+    title: "6. EcoMarket and merchandise orders",
     paragraphs: [
-      "Product pages should describe the item, price, seller, and available fulfilment information. Colours, packaging, and appearance may vary slightly from images.",
-      "Unless a listing identifies EcoSwarm as the seller, the listed seller is responsible for product accuracy, quality, availability, lawful sale, and fulfilment. EcoSwarm provides the marketplace and may assist with communication or disputes.",
+      "All product listings, specifications, and prices are quoted in Kenya Shillings (KSh). Listed prices include applicable Kenyan statutory taxes unless expressly indicated otherwise.",
+      "EcoSwarm curates, sells, and inspects listed items and merchandise, coordinating all packaging, dispatch, and courier delivery through our central operations team.",
+      "An order is confirmed only after full settlement has been verified by the payment processor. EcoSwarm reserves the right to cancel or refund orders due to stock unavailability, pricing errors, or courier delivery limitations.",
     ],
   },
   {
-    title: "7. Prices, coupons, and M-Pesa payments",
+    title: "7. Payments and M-Pesa processing",
     paragraphs: [
-      "Prices are shown in Kenyan shillings (KSh). You pay the stated checkout amount unless a valid coupon is accepted before payment. Coupons may have dates, usage limits, eligible products, or other conditions and cannot be applied after expiry.",
-      "M-Pesa is EcoSwarm's supported payment method. An order is confirmed only after payment verification. Never share your M-Pesa PIN with EcoSwarm, a seller, or anyone claiming to process an EcoSwarm order.",
-      "If payment is delayed, duplicated, reversed, or unsuccessful, contact us with the order reference so it can be investigated.",
+      "Payments on EcoSwarm are processed through Safaricom Daraja M-Pesa STK Push or authorized institutional bank settlement.",
+      "You authorise EcoSwarm and our licensed payment gateway partners to charge your designated M-Pesa phone number for the exact amount shown at checkout.",
+      "EcoSwarm never stores customer M-Pesa PINs or raw payment authentication secrets. Once a transaction is verified, an official confirmation receipt is issued.",
     ],
   },
   {
-    title: "8. Delivery, cancellations, returns, and refunds",
+    title: "8. Delivery, returns, and refunds",
     paragraphs: [
-      "Delivery availability, cost, and timing depend on the product, destination, seller, and delivery provider. Any estimate is not a guaranteed arrival time unless expressly stated.",
-      "Cancellation, return, replacement, and refund eligibility depends on the product, its condition, the seller's disclosed terms, and applicable Kenyan consumer law. Report missing, damaged, incorrect, or materially misdescribed goods promptly through the available support channel and keep relevant order evidence.",
-      "Approved refunds are returned through an available method after review. M-Pesa and banking processing times may affect when funds appear.",
+      "Merchandise and marketplace deliveries are dispatched to the physical address, landmark, or designated parcel pickup location specified during checkout.",
+      "Delivery timeframes vary by county and courier routing across Kenya. Risk of loss passes to you upon delivery handover.",
+      "In accordance with Kenyan consumer protection standards, physical goods arriving defective, damaged, or materially misdescribed must be reported within 48 hours of delivery with photographic evidence to hello@ecoswarm.co.ke.",
+      "Digital course enrollments and issued academic credentials are non-refundable once content has been accessed or certificates generated.",
     ],
   },
   {
     title: "9. Acceptable use",
-    paragraphs: ["You must not misuse EcoSwarm. In particular, you agree not to:"],
+    paragraphs: ["You agree not to misuse EcoSwarm. Specifically, you agree not to:"],
     items: [
-      "Use false identities, payment details, delivery details, reviews, certificates, or course results.",
-      "Interfere with security, access another person's account, introduce malicious code, scrape protected content, or disrupt the service.",
-      "Upload or send unlawful, harmful, deceptive, infringing, discriminatory, or abusive material.",
-      "Use EcoSwarm for fraud, unsolicited promotion, resale of unauthorised course content, or unlawful product sales.",
+      "Falsify identities, M-Pesa payment confirmations, delivery locations, or academic achievements.",
+      "Circumvent, breach, or test platform authentication mechanisms or row-level security boundaries.",
+      "Scrape, redistribute, or commercially resell Climate Academy curricula, quizzes, or media assets without prior written consent from EcoSwarm.",
+      "Introduce viruses, scrapers, automated crawlers, or harmful code into platform systems.",
     ],
   },
   {
     title: "10. Intellectual property",
     paragraphs: [
-      "EcoSwarm's name, branding, interface, and original materials are protected by applicable intellectual-property laws. Course creators and sellers retain rights in their original materials and product content.",
-      "If you submit a rating, review, product listing, or other content, you confirm that you have the right to do so and grant EcoSwarm permission to host, display, reproduce, and format it for operating and promoting the relevant service.",
+      "All original logos, brand marks, course syllabi, visual assets, software code, and interface designs are the intellectual property of EcoSwarm or its licensors.",
+      "Learners are granted a non-exclusive, non-transferable, revocable personal license to view course materials for educational purposes.",
     ],
   },
   {
-    title: "11. Suspension and termination",
+    title: "11. Limitation of liability and governing law",
     paragraphs: [
-      "You may stop using EcoSwarm at any time. We may restrict, suspend, or close an account where reasonably necessary for security, fraud prevention, legal compliance, non-payment, repeated disputes, or a serious or repeated breach of these terms.",
-      "Provisions concerning completed purchases, intellectual property, liability, disputes, and records required by law continue where appropriate after account closure.",
-    ],
-  },
-  {
-    title: "12. Availability and liability",
-    paragraphs: [
-      "We work to keep EcoSwarm accurate and available, but the service may occasionally be interrupted or contain errors. To the extent permitted by law, EcoSwarm is provided without guarantees beyond those expressly stated and rights that cannot lawfully be excluded.",
-      "Nothing in these terms limits rights or liability that cannot be limited under applicable Kenyan law.",
-    ],
-  },
-  {
-    title: "13. Privacy and changes",
-    paragraphs: [
-      "Our Privacy Policy explains how we handle personal information. We may update these terms when the service, law, or operating requirements change. We will post the revised date and provide additional notice when a change materially affects users.",
-    ],
-  },
-  {
-    title: "14. Governing law and contact",
-    paragraphs: [
-      "These terms are governed by the laws of Kenya. We encourage you to contact us first so we can try to resolve a concern fairly and promptly.",
-      "Questions about these terms can be sent to hello@ecoswarm.co.ke.",
+      "To the maximum extent permitted by Kenyan law, EcoSwarm is provided on an 'as-is' and 'as-available' basis without warranties of merchantability or fitness for a particular audit outcome.",
+      "EcoSwarm's aggregate liability for any claim arising out of or relating to your use of the platform shall not exceed the amount paid by you to EcoSwarm in the preceding 12 months.",
+      "These Terms of Service and any dispute arising from them shall be governed exclusively by the laws of the Republic of Kenya, with disputes submitted to the competent courts of Nairobi, Kenya.",
     ],
   },
 ];
