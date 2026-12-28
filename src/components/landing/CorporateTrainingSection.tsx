@@ -144,9 +144,7 @@ export function CorporateTrainingSection() {
             ) : (
               <>
                 <h3 className="text-xl font-bold">Request training for your team</h3>
-                <p className="text-sm text-muted-foreground mt-2 mb-6">
-                  No account needed. Required fields are marked *.
-                </p>
+                <p className="text-sm text-muted-foreground mt-2 mb-6"></p>
                 <form onSubmit={submit} noValidate className="space-y-5" aria-label="Team training request">
                   {Object.values(errors).some(Boolean) && (
                     <p role="alert" className="text-sm text-destructive">
