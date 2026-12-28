@@ -1,48 +1,77 @@
-import { HelpCircle } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
-const faqs = [
+interface FAQItem {
+  q: string;
+  a: string;
+  category: "Academy & Credentials" | "Corporate Training" | "EcoMarket & Orders";
+}
+
+const faqs: FAQItem[] = [
   {
-    q: "How do the climate courses work?",
-    a: "Each course in the Climate Academy is made of short sections you can read at your own pace, followed by a short quiz. Score 70% or above and you unlock a shareable EcoSwarm certificate with a verification link.",
+    category: "Academy & Credentials",
+    q: "How do individual courses and certificates work?",
+    a: "Each course consists of practical, self-paced reading modules followed by a short assessment. Scoring 70% or higher earns an instant digital Certificate of Completion complete with a tamper-proof verification link and QR code.",
   },
   {
-    q: "Do I need to pay for courses?",
-    a: "Courses in the Climate Academy are free for every EcoWarrior. All you need is an account.Create one in under a minute and start learning immediately.",
+    category: "Academy & Credentials",
+    q: "What is a School Diploma or Executive Credential?",
+    a: "When you successfully complete all prescribed courses within one of our five specialized Schools (A through E), the academy issues an overarching credential—such as the School Diploma in Climate Literacy or the Executive Credential in Green Enterprise & ESG.",
   },
   {
-    q: "How do I buy a product from EcoMarket?",
-    a: "Open the product, tap Buy, and confirm the M-Pesa prompt on your phone. Payment is handled securely through M-Pesa. You will get an in-app confirmation and your order appears under Purchases.",
+    category: "Academy & Credentials",
+    q: "Are the foundational courses free?",
+    a: "Yes. Individual foundational courses are open to all registered learners at no cost. You only need a free EcoSwarm account to start learning and earning shareable digital certificates.",
   },
   {
-    q: "Do you accept coupons or discounts?",
-    a: "Yes. On special days such as World Environment Day we issue coupon codes. Enter the code at checkout and the discount is applied to your total before the M-Pesa request is sent.",
+    category: "Corporate Training",
+    q: "Can organizations train their workforce or ESG teams?",
+    a: "Yes. Through our 'Train Your Team' program, we provide corporate cohorts, team progress tracking, tailored sustainability and ESG curriculum, and consolidated invoice billing for businesses across East Africa.",
   },
   {
-    q: "How is delivery or shipping handled?",
-    a: "Sellers arrange delivery directly with you. After a successful payment you can message the seller in your inbox to confirm your location, delivery timeline and any pickup option they offer.",
+    category: "EcoMarket & Orders",
+    q: "How do I purchase items from the EcoMarket and EcoMerch?",
+    a: "Select your chosen product, click Buy, enter your delivery details, and approve the instant M-Pesa STK push prompt on your phone. All transactions are securely processed in Kenya Shillings (KES).",
   },
   {
-    q: "What is your refund policy?",
-    a: "If an item is not delivered, is damaged, or is materially different from its listing, raise a dispute from your Purchases screen within 7 days. Our team reviews the case and, where it is upheld, the payment is reversed to your M-Pesa number before the seller payout is released.",
+    category: "EcoMarket & Orders",
+    q: "How are shipping, delivery, and refunds handled?",
+    a: "Orders are dispatched centrally through our fulfillment desk, with delivery details confirmed via SMS or phone. If an item arrives damaged or defective, report it within 7 days via your Orders tab or at hello@ecoswarm.co.ke for an immediate replacement or M-Pesa refund.",
   },
 ];
 
 export function LandingFAQ() {
   return (
-    <section id="faq" className="py-14 md:py-20 bg-muted/30">
+    <section id="faq" className="py-14 md:py-20 bg-muted/30 border-t border-border/40">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 md:mb-12">
-          <span className="eco-badge mb-4 inline-flex"></span>
-          <h2 className="text-3xl md:text-4xl font-black tracking-tight">Frequently asked questions</h2>
-          <p className="text-muted-foreground mt-3 md:text-lg">Courses, payments, delivery and refunds.</p>
+        <div className="text-center mb-10 md:mb-14">
+          <span className="text-xs font-semibold uppercase tracking-wider text-primary bg-primary/10 px-3 py-1 rounded-full inline-block mb-3">
+            Got Questions?
+          </span>
+          <h2 className="text-3xl md:text-4xl font-black tracking-tight text-foreground">Frequently Asked Questions</h2>
+          <p className="text-muted-foreground mt-3 text-base md:text-lg max-w-xl mx-auto">
+            Everything you need to know about the Climate Academy, credentials, corporate training, and EcoMarket
+            orders.
+          </p>
         </div>
 
-        <Accordion type="single" collapsible className="w-full">
+        <Accordion type="single" collapsible className="w-full space-y-3">
           {faqs.map((f, i) => (
-            <AccordionItem key={f.q} value={`item-${i}`}>
-              <AccordionTrigger className="text-left font-semibold">{f.q}</AccordionTrigger>
-              <AccordionContent className="text-muted-foreground leading-relaxed">{f.a}</AccordionContent>
+            <AccordionItem
+              key={f.q}
+              value={`item-${i}`}
+              className="bg-card border border-border/60 rounded-xl px-5 shadow-xs transition-colors data-[state=open]:border-primary/40"
+            >
+              <AccordionTrigger className="text-left font-semibold text-foreground py-4 hover:no-underline hover:text-primary transition-colors">
+                <span className="flex items-center gap-2">
+                  <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider hidden sm:inline-block">
+                    [{f.category}]
+                  </span>
+                  {f.q}
+                </span>
+              </AccordionTrigger>
+              <AccordionContent className="text-muted-foreground leading-relaxed pb-4 pt-1 text-sm md:text-base border-t border-border/30">
+                {f.a}
+              </AccordionContent>
             </AccordionItem>
           ))}
         </Accordion>
