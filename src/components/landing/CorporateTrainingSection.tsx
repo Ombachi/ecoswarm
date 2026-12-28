@@ -244,7 +244,6 @@ export function CorporateTrainingSection() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    />
                     {error("message")}
                   </div>
                   <input
