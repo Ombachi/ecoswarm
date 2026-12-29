@@ -45,7 +45,7 @@ const sections = [
     intro: "Your information is processed strictly for legitimate operational purposes:",
     items: [
       "To authenticate your identity and synchronize course progress across devices.",
-      "To score quizzes, issue verifiable certificates, and maintain verifiable School Executive Diplomas.",
+      "To score quizzes, issue verifiable certificates, and maintain verifiable School Professional Certificates.",
       "To coordinate physical dispatch and delivery of sustainable tools and EcoMerch via local courier services.",
       "To prepare tailored B2B ESG training proposals, group invoices, and E-TIMS tax receipts.",
       "To comply with statutory accounting, tax, anti-fraud, and regulatory record-keeping duties under Kenyan law.",
@@ -54,8 +54,8 @@ const sections = [
   },
   {
     icon: GraduationCap,
-    title: "4. Public certificate and diploma verification",
-    intro: "EcoSwarm certificates and Executive Diplomas feature QR codes and unique verification links designed for employer and stakeholder transparency:",
+    title: "4. Public certificate verification",
+    intro: "EcoSwarm certificates and Professional Certificates feature QR codes and unique verification links designed for employer and stakeholder transparency:",
     items: [
       "The public verification page displays only necessary academic metadata: learner name, course title, issuing School, completion date, and credential ID.",
       "Private personal information such as phone numbers, email addresses, national IDs, and delivery addresses are strictly excluded from public verification views.",

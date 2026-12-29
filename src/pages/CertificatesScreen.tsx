@@ -3,10 +3,14 @@ import { AppLayout } from '@/components/layout/AppLayout';
 import { useApp } from '@/context/AppContext';
 import { MyCertificates } from '@/components/certificates/MyCertificates';
 import { Award } from 'lucide-react';
+import { useSchoolProgress } from '@/hooks/useSchoolProgress';
+import { SchoolCredentialTracker } from '@/components/academy/SchoolCredentialTracker';
 
 export function CertificatesScreen() {
   const { user, isSwahili } = useApp();
   usePageMeta('My Certificates', 'View, download and share the certificates you earned on EcoSwarm.');
+
+  const progress = useSchoolProgress(user?.id);
 
   if (!user) return null;
 
@@ -26,7 +30,17 @@ export function CertificatesScreen() {
         </div>
       </div>
 
-      <div className="p-4 pb-24 max-w-4xl mx-auto w-full">
+      <div className="p-4 pb-24 max-w-4xl mx-auto w-full space-y-6">
+        {progress.data && (
+          <section aria-labelledby="school-credentials-heading" className="space-y-3">
+            <h2 id="school-credentials-heading" className="font-semibold text-foreground">School credentials</h2>
+            <SchoolCredentialTracker
+              schools={progress.data.schools}
+              userName={user.name}
+              activeCategory={progress.data.schools.find((s) => s.earned)?.name}
+            />
+          </section>
+        )}
         <MyCertificates userId={user.id} userName={user.name} isSwahili={isSwahili} />
       </div>
     </AppLayout>

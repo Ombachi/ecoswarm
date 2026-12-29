@@ -11,8 +11,8 @@ const faqs: FAQItem[] = [
     a: "Each course consists of practical, self-paced reading modules followed by a short assessment. Scoring 70% or higher earns an instant digital Certificate of Completion complete with a tamper-proof verification link and QR code.",
   },
   {
-    q: "What is a School Diploma or Executive Credential?",
-    a: "When you successfully complete all prescribed courses within one of our five specialized Schools (A through E), the academy issues an overarching credential—such as the School Diploma in Climate Literacy or the Executive Credential in Green Enterprise & ESG.",
+    q: "What is a Professional Certificate or Executive Credential?",
+    a: "When you successfully complete all prescribed courses within one of our five specialized Schools (A through E), the academy issues an overarching credential—such as the Professional Certificate in Climate Literacy and Action or the Executive Credential in Green Enterprise & ESG.",
   },
   {
     q: "Are the foundational courses free?",

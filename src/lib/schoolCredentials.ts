@@ -17,12 +17,12 @@ export interface SchoolProgress {
   earnedAt: string | null;
 }
 
-/** School E awards an Executive Credential; the other schools award a School Diploma. */
+/** School E awards an Executive Credential; the other schools award a Professional Certificate. */
 export function credentialTitle(schoolName: string) {
   const subject = schoolName.replace(/^School of /, '');
   return schoolName === 'School of Green Enterprise and ESG'
     ? `Executive Credential in ${subject}`
-    : `School Diploma in ${subject}`;
+    : `Professional Certificate in ${subject}`;
 }
 
 /** Progress toward each school's credential, from the active courses and the learner's passed courses. */
@@ -51,6 +51,26 @@ export function schoolProgress(courses: CredentialCourse[], completions: CourseC
       earnedAt: earned ? dates.sort().at(-1) ?? null : null,
     };
   });
+}
+
+/** `passed` counts the school's passed courses, including the one just passed. */
+export type NextStep =
+  | { kind: 'next'; school: SchoolProgress; course: CredentialCourse; passed: number }
+  | { kind: 'claim'; school: SchoolProgress; passed: number };
+
+/**
+ * What a learner should do after passing a course: the next unpassed course of the same
+ * school, in the school's order, or claim the school credential once every course is passed.
+ * Null for a course that belongs to no school.
+ */
+export function nextStepAfter(schools: SchoolProgress[], courseId: string): NextStep | null {
+  const school = schools.find((s) => s.courses.some((course) => course.id === courseId));
+  if (!school) return null;
+  const index = school.courses.findIndex((course) => course.id === courseId);
+  const open = (course: SchoolProgress['courses'][number]) => !course.done && course.id !== courseId;
+  const course = school.courses.slice(index + 1).find(open) ?? school.courses.slice(0, index).find(open);
+  const passed = school.courses.filter((c) => c.done || c.id === courseId).length;
+  return course ? { kind: 'next', school, course, passed } : { kind: 'claim', school, passed };
 }
 
 /** The school to show first: the one being studied, else one in progress, else the first with courses. */

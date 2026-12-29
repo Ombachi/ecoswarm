@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Download, Share2, ExternalLink, X, Linkedin, Check } from 'lucide-react';
+import { Award, ArrowRight, Download, Share2, ExternalLink, X, Linkedin, Check } from 'lucide-react';
+import { courseCategoryUrl } from '@/lib/courseCategories';
+import type { NextStep } from '@/lib/schoolCredentials';
 import { Confetti } from '@/components/common/Confetti';
 import { generateCertificatePdf } from '@/lib/certificatePdf';
 import { DigitalCertificate } from '@/components/certificates/DigitalCertificate';
@@ -14,10 +16,14 @@ interface GoldenCertificateProps {
   /** The course's school, shown on the certificate and used to suggest shop items. */
   schoolName?: string | null;
   points?: number;
+  /** Where the learner goes next in the course's school, when it has one. */
+  nextStep?: NextStep | null;
+  /** Leaves the certificate and opens the given page. */
+  onGo?: (path: string) => void;
   onClose: () => void;
 }
 
-export function GoldenCertificate({ userName, courseTitle, completionDate, certId, schoolName, onClose }: GoldenCertificateProps) {
+export function GoldenCertificate({ userName, courseTitle, completionDate, certId, schoolName, nextStep, onGo, onClose }: GoldenCertificateProps) {
   const [showConfetti] = useState(true);
   const [copied, setCopied] = useState(false);
   const [downloading, setDownloading] = useState(false);
@@ -106,10 +112,47 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
           transition={{ delay: 0.5 }}
           className="w-full max-w-md space-y-3"
         >
+          {nextStep && onGo && (
+            <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 space-y-3 text-center">
+              {nextStep.kind === 'next' ? (
+                <>
+                  <p className="text-xs text-muted-foreground">
+                    {nextStep.passed} of {nextStep.school.total} courses passed in {nextStep.school.name}
+                  </p>
+                  <button
+                    onClick={() => onGo(`/module/${nextStep.course.id}`)}
+                    className="w-full eco-button-primary py-4 px-4 flex items-center justify-center gap-2 text-left"
+                  >
+                    <span className="min-w-0">Continue to Next Course: {nextStep.course.title}</span>
+                    <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="font-bold text-foreground">You have passed every course in {nextStep.school.name}.</p>
+                  <p className="text-sm text-muted-foreground">You have earned the {nextStep.school.credential}.</p>
+                  <button
+                    onClick={() => onGo('/certificates')}
+                    className="w-full eco-button-primary py-4 px-4 flex items-center justify-center gap-2"
+                  >
+                    <Award className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
+                    Claim Your Professional Certificate
+                  </button>
+                </>
+              )}
+              <button
+                onClick={() => onGo(courseCategoryUrl(nextStep.school.name))}
+                className="w-full py-2 text-sm font-medium text-primary hover:underline"
+              >
+                View School Track
+              </button>
+            </div>
+          )}
+
           <button
             onClick={handleDownload}
             disabled={downloading}
-            className="w-full eco-button-primary py-4 flex items-center justify-center gap-2"
+            className={`w-full ${nextStep && onGo ? 'eco-button-secondary' : 'eco-button-primary'} py-4 flex items-center justify-center gap-2`}
           >
             <Download className="w-5 h-5" />
             {downloading ? 'Downloading…' : 'Download Certificate'}

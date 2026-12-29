@@ -19,7 +19,7 @@ const terms = [
     ],
     items: [
       "Climate Academy learning tracks across five specialised Schools (Schools A through E), module assessments, interactive quizzes, progress tracking, and verifiable completion certificates.",
-      "Executive Diplomas awarded upon full completion of all prescribed courses within a designated Climate School.",
+      "Professional Certificates and Executive Credentials awarded upon full completion of all prescribed courses within a designated Climate School.",
       "Corporate ESG training packages, bespoke workforce cohorts, team analytics, and corporate invoicing.",
       "Curated EcoMarket and EcoMerch products, sustainable field equipment, and official order fulfilment powered by Safaricom Daraja M-Pesa checkout.",
     ],
@@ -35,7 +35,7 @@ const terms = [
     title: "4. Academy learning and academic integrity",
     paragraphs: [
       "Climate Academy courses, video content, reading materials, and quizzes are provided for personal and authorized organisational learning.",
-      "To earn an official course certificate or School Executive Diploma, learners must independently achieve a minimum assessment score of 70%.",
+      "To earn an official course certificate or School Professional Certificate, learners must independently achieve a minimum assessment score of 70%.",
       "Proxy quiz completion, assessment tampering, automated scraping, or misrepresentation of academic credentials is strictly prohibited and constitutes grounds for immediate revocation of issued certificates and account suspension.",
       "While EcoSwarm designs its curricula around international ESG reporting frameworks (such as IFRS S1/S2 and GHG Protocol), completion of an EcoSwarm course does not substitute for independent certified audits or formal legal counsel.",
     ],

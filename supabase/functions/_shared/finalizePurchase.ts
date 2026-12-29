@@ -29,6 +29,26 @@ export async function finalizePurchase(supabase: any, txId: string, receipt: str
     await supabase.from("coupons").update({ times_used: (c?.times_used || 0) + 1 }).eq("id", tx.coupon_id);
   }
 
+  // EcoMerch: the order exists only from this point, once the payment is confirmed.
+  const d = (tx.delivery_details || {}) as { fullName?: string; address?: string; town?: string; phone?: string | null };
+  const deliverTo = [d.fullName, d.address, d.town].filter(Boolean).join(", ");
+  if (tx.merch_id) {
+    const quantity = tx.quantity || 1;
+    const stockOf = async () =>
+      (await supabase.from("merch_products").select("stock").eq("id", tx.merch_id).maybeSingle()).data?.stock;
+    const before = await stockOf();
+    const { error: orderErr } = await supabase.from("merch_orders").insert({
+      user_id: tx.buyer_id, merch_id: tx.merch_id, quantity, total_price: tx.total_price, points_used: 0,
+      shipping_address: deliverTo || null, phone: d.phone || null,
+    });
+    if (orderErr) {
+      console.error("Paid merch order could not be recorded for transaction", tx.id, orderErr.message);
+    } else if (typeof before === "number" && (await stockOf()) === before) {
+      // Take the items out of stock, unless the database already did so when the order was saved.
+      await supabase.rpc("decrement_merch_stock", { p_merch_id: tx.merch_id, p_quantity: quantity });
+    }
+  }
+
   const rate = 0.10;
   await supabase.from("platform_commissions").insert({
     transaction_id: tx.id, seller_id: tx.seller_id, buyer_id: tx.buyer_id,
@@ -52,7 +72,7 @@ export async function finalizePurchase(supabase: any, txId: string, receipt: str
 
   await supabase.from("messages").insert({
     sender_id: tx.buyer_id, receiver_id: tx.seller_id, product_id: tx.product_id,
-    content: `🎉 I just purchased "${tx.product_name}" (M-Pesa receipt ${receipt || "pending"}). Let's arrange delivery.`,
+    content: `🎉 I just purchased "${tx.product_name}" (M-Pesa receipt ${receipt || "pending"}). ${deliverTo ? `Deliver to: ${deliverTo}.` : "Let's arrange delivery."}`,
   });
 }
 

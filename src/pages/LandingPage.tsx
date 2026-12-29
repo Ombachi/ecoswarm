@@ -55,7 +55,7 @@ export function LandingPage() {
             viewport={{ once: true }}
             className="bg-primary rounded-3xl p-8 md:p-14 text-center text-primary-foreground"
           >
-            <h2 className="text-3xl md:text-4xl font-black mb-4">Earn your Climate Academy Diploma</h2>
+            <h2 className="text-3xl md:text-4xl font-black mb-4">Earn your Professional Certificate</h2>
             <p className="text-primary-foreground/80 max-w-lg mx-auto mb-8">
               Join forward-thinking professionals and community leaders across Kenya.
             </p>

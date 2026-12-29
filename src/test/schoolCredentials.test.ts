@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vitest';
-import { credentialTitle, defaultSchool, schoolProgress } from '@/lib/schoolCredentials';
+import { credentialTitle, defaultSchool, nextStepAfter, schoolProgress } from '@/lib/schoolCredentials';
 
 const ESG = 'School of Green Enterprise and ESG';
 const LITERACY = 'School of Climate Literacy and Action';
@@ -32,9 +32,23 @@ describe('School credentials', () => {
   it('never awards a school that has no courses yet', () => {
     expect(school('School of Climate Policy and Governance', [pass('e1')]).earned).toBe(false);
   });
-  it('names School E an Executive Credential and the others a School Diploma', () => {
+  it('names School E an Executive Credential and the others a Professional Certificate', () => {
     expect(credentialTitle(ESG)).toBe('Executive Credential in Green Enterprise and ESG');
-    expect(credentialTitle(LITERACY)).toBe('School Diploma in Climate Literacy and Action');
+    expect(credentialTitle(LITERACY)).toBe('Professional Certificate in Climate Literacy and Action');
+  });
+  it('sends a learner who passes a course to the next course of the same school', () => {
+    const step = nextStepAfter(schoolProgress(courses, []), 'e1');
+    expect(step).toMatchObject({ kind: 'next', course: { id: 'e2', title: 'Carbon Accounting Fundamentals' } });
+  });
+  it('goes back to an earlier unpassed course when the last course of the school is passed', () => {
+    expect(nextStepAfter(schoolProgress(courses, []), 'e2')).toMatchObject({ kind: 'next', course: { id: 'e1' } });
+  });
+  it('offers the school credential once every course of the school is passed', () => {
+    const step = nextStepAfter(schoolProgress(courses, [pass('e1')]), 'e2');
+    expect(step).toMatchObject({ kind: 'claim', school: { credential: 'Executive Credential in Green Enterprise and ESG' } });
+  });
+  it('offers no next step for a course outside the schools', () => {
+    expect(nextStepAfter(schoolProgress(courses, []), 'x1')).toBeNull();
   });
   it('shows the school being studied first, else one in progress', () => {
     const progress = schoolProgress(courses, [pass('e1')]);

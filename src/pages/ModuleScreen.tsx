@@ -17,6 +17,9 @@ import {
 import { sanitizeCourseHtml } from '@/lib/sanitize';
 import { saveCourseProgress, clearCourseProgress } from '@/lib/courseProgress';
 import { SkeletonBlock, EmptyState } from '@/components/common/Skeletons';
+import { useSchoolProgress } from '@/hooks/useSchoolProgress';
+import { nextStepAfter } from '@/lib/schoolCredentials';
+import { courseCategoryUrl } from '@/lib/courseCategories';
 
 interface Section {
   id: string;
@@ -113,11 +116,19 @@ function toHtml(content: string): string {
   return html;
 }
 
+/** Each course gets a fresh screen, so moving to the next course never carries over quiz answers. */
 export function ModuleScreen() {
+  const { moduleId } = useParams<{ moduleId: string }>();
+  return <CourseScreen key={moduleId} />;
+}
+
+function CourseScreen() {
   const { moduleId } = useParams<{ moduleId: string }>();
   const navigate = useNavigate();
   const { user, addPoints, showNotification, completeCourse, earnBadge, updateStats } = useApp();
   const quizAnswersRef = useRef<Record<string, number>>({});
+  const schoolProgress = useSchoolProgress(user?.id);
+  const nextStep = moduleId && schoolProgress.data ? nextStepAfter(schoolProgress.data.schools, moduleId) : null;
 
   const [currentSection, setCurrentSection] = useState(0);
   const [showQuiz, setShowQuiz] = useState(false);
@@ -322,6 +333,7 @@ export function ModuleScreen() {
     }
   };
 
+  const passedQuiz = questions.length > 0 && score >= questions.length * 0.7;
   const progress = showQuiz
     ? 100
     : ((currentSection + 1) / sections.length) * 80;
@@ -337,6 +349,11 @@ export function ModuleScreen() {
           certId={certId}
           schoolName={module.category}
           points={module.points}
+          nextStep={nextStep}
+          onGo={(path) => {
+            setShowCertificate(false);
+            navigate(path);
+          }}
           onClose={() => {
             setShowCertificate(false);
             navigate('/tools');
@@ -533,13 +550,34 @@ export function ModuleScreen() {
               >
                 Review Module
               </button>
-              <button
-                onClick={() => navigate('/tools')}
-                className="flex-1 eco-button-primary py-3"
-              >
-                Back to Hub
-              </button>
+              {!(passedQuiz && nextStep) && (
+                <button
+                  onClick={() => navigate('/tools')}
+                  className="flex-1 eco-button-primary py-3"
+                >
+                  Back to Climate Academy
+                </button>
+              )}
             </div>
+
+            {passedQuiz && nextStep && (
+              <div className="mt-3 space-y-2">
+                <button
+                  onClick={() => navigate(nextStep.kind === 'next' ? `/module/${nextStep.course.id}` : '/certificates')}
+                  className="w-full eco-button-primary py-3 px-4"
+                >
+                  {nextStep.kind === 'next'
+                    ? `Continue to Next Course: ${nextStep.course.title}`
+                    : 'Claim Your Professional Certificate'}
+                </button>
+                <button
+                  onClick={() => navigate(courseCategoryUrl(nextStep.school.name))}
+                  className="w-full py-2 text-sm font-medium text-primary hover:underline"
+                >
+                  View School Track
+                </button>
+              </div>
+            )}
 
             {score >= questions.length * 0.7 && (
               <div className="mt-10">

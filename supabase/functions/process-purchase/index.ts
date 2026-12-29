@@ -1,6 +1,26 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { z } from "npm:zod@3";
 import { finalizePurchase } from "../_shared/finalizePurchase.ts";
+
+// One checkout for EcoMarket products and EcoMerch items: exactly one of productId / merchId.
+const Body = z
+  .object({
+    productId: z.string().uuid().optional(),
+    merchId: z.string().uuid().optional(),
+    quantity: z.number().int().min(1).max(20).default(1),
+    phoneNumber: z.string().regex(/^(0[17]\d{8}|254[17]\d{8})$/, "Invalid M-Pesa phone number format").optional(),
+    couponCode: z.string().trim().min(1).max(40).optional(),
+    delivery: z
+      .object({
+        fullName: z.string().trim().min(2).max(100),
+        address: z.string().trim().min(3).max(200),
+        town: z.string().trim().min(2).max(80),
+      })
+      .optional(),
+  })
+  .refine((b) => Boolean(b.productId) !== Boolean(b.merchId), { message: "Choose one item to buy" });
+const UNAVAILABLE = "This item cannot be ordered right now. Please try again later.";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -25,32 +45,67 @@ serve(async (req) => {
     );
     if (authError || !user) throw new Error("Unauthorized");
 
-    const { productId, pointsToUse, phoneNumber, couponCode } = await req.json();
-
-    // Input validation
-    if (!productId || typeof productId !== "string") throw new Error("Invalid product ID");
-    if (typeof pointsToUse !== "number" || pointsToUse < 0) throw new Error("Invalid points value");
-    if (phoneNumber && typeof phoneNumber !== "string") throw new Error("Invalid phone number");
-    if (couponCode && (typeof couponCode !== "string" || couponCode.length > 40)) {
-      throw new Error("Invalid coupon code");
+    const raw = await req.json().catch(() => null);
+    const parsed = Body.safeParse({
+      ...raw,
+      phoneNumber: typeof raw?.phoneNumber === "string" ? raw.phoneNumber.replace(/[\s+]/g, "") || undefined : raw?.phoneNumber ?? undefined,
+      couponCode: raw?.couponCode || undefined,
+    });
+    if (!parsed.success) {
+      const issue = parsed.error.issues[0];
+      return new Response(
+        JSON.stringify({ success: false, error: issue?.message || "Invalid request", fields: parsed.error.flatten().fieldErrors }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
-    if (phoneNumber && !/^(0[17]\d{8}|254[17]\d{8})$/.test(phoneNumber.replace(/\s/g, ""))) {
-      throw new Error("Invalid M-Pesa phone number format");
+    const { productId, merchId, phoneNumber, couponCode, delivery } = parsed.data;
+    const quantity = merchId ? parsed.data.quantity : 1;
+    const itemId = (merchId || productId)!;
+
+    // Resolve the item and its catalogue price. Prices never come from the browser.
+    let itemName: string;
+    let unitPrice: number;
+    let ownerId: string | null = null;
+    if (merchId) {
+      const { data: merch } = await supabase
+        .from("merch_products")
+        .select("id, name, price, stock, is_active")
+        .eq("id", merchId)
+        .maybeSingle();
+      if (!merch || !merch.is_active) throw new Error("Item not found");
+      if (merch.stock < quantity) {
+        throw new Error(merch.stock > 0 ? `Only ${merch.stock} left in stock` : "This item is out of stock");
+      }
+      if (!delivery) throw new Error("Delivery details are required");
+      // The order record must be able to hold the merch details before any money is requested.
+      const { error: schemaErr } = await supabase.from("transactions").select("merch_id, quantity, delivery_details").limit(1);
+      if (schemaErr) {
+        console.error("transactions is missing the merch columns:", schemaErr.message);
+        throw new Error(UNAVAILABLE);
+      }
+      itemName = quantity > 1 ? `${merch.name} × ${quantity}` : merch.name;
+      unitPrice = Number(merch.price);
+    } else {
+      const { data: product, error: prodErr } = await supabase
+        .from("products")
+        .select("*")
+        .eq("id", productId)
+        .single();
+      if (prodErr || !product) throw new Error("Product not found");
+      // ── FRAUD CHECK 1: Self-buy prevention ──
+      if (product.user_id === user.id) {
+        throw new Error("You cannot purchase your own product");
+      }
+      itemName = product.product_name;
+      unitPrice = Number(product.price);
+      ownerId = product.user_id;
     }
 
-
-    // Fetch product
-    const { data: product, error: prodErr } = await supabase
-      .from("products")
-      .select("*")
-      .eq("id", productId)
-      .single();
-    if (prodErr || !product) throw new Error("Product not found");
-
-    // ── FRAUD CHECK 1: Self-buy prevention ──
-    if (product.user_id === user.id) {
-      throw new Error("You cannot purchase your own product");
-    }
+    // All sales and deliveries are handled by the EcoSwarm admin team.
+    const { data: adminRow } = await supabase
+      .from("user_roles").select("user_id").eq("role", "admin").order("created_at").limit(1).maybeSingle();
+    const sellerId = adminRow?.user_id || ownerId;
+    if (!sellerId) throw new Error(UNAVAILABLE);
 
     // Fetch buyer profile
     const { data: buyerProfile } = await supabase
@@ -77,7 +132,7 @@ serve(async (req) => {
       .from("transactions")
       .select("*", { count: "exact", head: true })
       .eq("buyer_id", user.id)
-      .eq("product_id", productId)
+      .eq(merchId ? "merch_id" : "product_id", itemId)
       .eq("status", "completed")
       .gte("created_at", fiveMinAgo);
     if ((duplicateCount || 0) > 0) {
@@ -85,7 +140,7 @@ serve(async (req) => {
     }
 
     // ── Pricing: full price, optional coupon discount (no EcoPoints) ──
-    const totalPrice = Number(product.price);
+    const totalPrice = unitPrice * quantity;
     let discountAmount = 0;
     let couponId: string | null = null;
 
@@ -164,8 +219,8 @@ serve(async (req) => {
             PartyB: shortCode,
             PhoneNumber: normalizedPhone,
             CallBackURL: callbackUrl,
-            AccountReference: `ECO-${productId.slice(0, 8).toUpperCase()}`,
-            TransactionDesc: `EcoMarket: ${product.product_name}`.slice(0, 50),
+            AccountReference: `ECO-${itemId.slice(0, 8).toUpperCase()}`,
+            TransactionDesc: `EcoMarket: ${itemName}`.slice(0, 50),
           }),
         });
 
@@ -184,33 +239,35 @@ serve(async (req) => {
       }
     }
 
-    // All sales and deliveries are handled by the EcoSwarm admin team.
-    const { data: adminRow } = await supabase
-      .from("user_roles").select("user_id").eq("role", "admin").order("created_at").limit(1).maybeSingle();
-    const sellerId = adminRow?.user_id || product.user_id;
-
-    // Create a pending order only. Fulfilment runs once M-Pesa confirms payment.
-    const { data: transaction, error: txErr } = await supabase
-      .from("transactions")
-      .insert({
-        buyer_id: user.id,
-        seller_id: sellerId,
-        product_id: productId,
-        product_name: product.product_name,
-        points_used: 0,
-        cash_paid: cashRemaining,
-        total_price: totalPrice,
-        bonus_points: 0,
-        status,
-        payment_method: paymentMethod,
-        mpesa_receipt: mpesaReceipt,
-        mpesa_checkout_id: mpesaCheckoutId,
-        verification_status: verificationStatus,
-        coupon_id: couponId,
-        discount_amount: discountAmount,
-      })
-      .select()
-      .single();
+    // Create a pending order only. Fulfilment runs once M-Pesa confirms payment;
+    // an EcoMerch order is created from this record at that point, never before.
+    const baseRow = {
+      buyer_id: user.id,
+      seller_id: sellerId,
+      product_id: productId ?? null,
+      product_name: itemName,
+      points_used: 0,
+      cash_paid: cashRemaining,
+      total_price: totalPrice,
+      bonus_points: 0,
+      status,
+      payment_method: paymentMethod,
+      mpesa_receipt: mpesaReceipt,
+      mpesa_checkout_id: mpesaCheckoutId,
+      verification_status: verificationStatus,
+      coupon_id: couponId,
+      discount_amount: discountAmount,
+    };
+    const deliveryDetails = delivery ? { ...delivery, phone: phoneNumber ?? null } : null;
+    const extras = merchId
+      ? { merch_id: merchId, quantity, delivery_details: deliveryDetails }
+      : deliveryDetails ? { delivery_details: deliveryDetails } : {};
+    let { data: transaction, error: txErr } = await supabase
+      .from("transactions").insert({ ...baseRow, ...extras }).select().single();
+    // A product order still goes through when the delivery column has not been added yet.
+    if (txErr && !merchId && deliveryDetails) {
+      ({ data: transaction, error: txErr } = await supabase.from("transactions").insert(baseRow).select().single());
+    }
     if (txErr) throw txErr;
 
     // Fully discounted orders (no cash due) are confirmed immediately.
