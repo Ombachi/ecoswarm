@@ -442,7 +442,7 @@ export function EcoMarketScreen() {
       return;
     }
 
-    const result = await processPurchase(buyProduct.id, 0, phoneNumber || undefined, couponCode.trim() || undefined);
+    const result = await processPurchase({ productId: buyProduct.id, phoneNumber, couponCode });
     if (result) {
       setShowConfirmModal(false);
       setPendingPayment({ transactionId: result.transactionId, phone: phoneNumber.trim(), productName: buyProduct.product_name, amount: result.cashPaid, product: buyProduct });
