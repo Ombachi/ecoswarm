@@ -5,6 +5,7 @@ import { lovable } from '@/integrations/lovable/index';
 import { Leaf, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { postLoginDestination } from '@/lib/postLoginPath';
 
 export function LoginScreen() {
   const navigate = useNavigate();
@@ -30,6 +31,8 @@ export function LoginScreen() {
     }
 
     setIsLoading(true);
+    // Read before signing in: the page or shop item this person was heading to.
+    const dest = postLoginDestination('/dashboard');
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -51,16 +54,6 @@ export function LoginScreen() {
           title: "Welcome back! 🌍",
           description: "Successfully logged in",
         });
-        let dest = '/dashboard';
-        try {
-          const pending = sessionStorage.getItem('ecoswarm_redirect_after_login');
-          if (pending) {
-            dest = pending;
-            sessionStorage.removeItem('ecoswarm_redirect_after_login');
-          }
-        } catch {
-          /* storage unavailable */
-        }
         navigate(dest);
       }
     } catch (error) {

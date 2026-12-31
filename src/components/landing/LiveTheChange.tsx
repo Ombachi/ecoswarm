@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { MerchCollection } from "./MerchCollection";
+import { MERCH_CATEGORY, shopPath } from "@/lib/shopCatalog";
 export function LiveTheChange() {
   return (
     <section id="live-the-change" className="py-14 md:py-20 bg-muted/30">
@@ -13,7 +14,7 @@ export function LiveTheChange() {
             <p className="text-muted-foreground mt-3">EcoMerch for the way you live, learn and care for the planet.</p>
           </div>
           <Button asChild variant="outline">
-            <Link to="/merch">Browse EcoMerch</Link>
+            <Link to={shopPath({ category: MERCH_CATEGORY })}>Browse EcoMerch</Link>
           </Button>
         </div>
         <MerchCollection limit={3} />

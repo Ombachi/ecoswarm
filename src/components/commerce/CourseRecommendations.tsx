@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ShoppingBag, Shirt } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { recommendForSchool } from '@/lib/schoolRecommendations';
+import { MERCH_CATEGORY, shopPath } from '@/lib/shopCatalog';
 
 interface CourseRecommendationsProps {
   /** The finished course's school, used to pick fitting items. */
@@ -54,11 +55,11 @@ export function CourseRecommendations({ category }: CourseRecommendationsProps) 
   const suggestions: Suggestion[] = [
     ...tools.map((p) => ({
       key: `product-${p.id}`, name: p.product_name, price: p.price, image: p.media_url,
-      shop: 'EcoMarket' as const, to: `/ecomarket?buy=${p.id}`,
+      shop: 'EcoMarket' as const, to: shopPath({ buy: { kind: 'product', id: p.id } }),
     })),
     ...kits.map((m) => ({
       key: `merch-${m.id}`, name: m.name, price: m.price, image: m.image_url,
-      shop: 'EcoMerch' as const, to: '/merch',
+      shop: 'EcoMerch' as const, to: shopPath({ buy: { kind: 'merch', id: m.id } }),
     })),
   ];
   if (suggestions.length === 0) return null;
@@ -101,7 +102,7 @@ export function CourseRecommendations({ category }: CourseRecommendationsProps) 
         <Link to="/ecomarket" className="text-primary inline-flex items-center gap-1">
           Browse EcoMarket <ArrowRight className="w-4 h-4" />
         </Link>
-        <Link to="/merch" className="text-primary inline-flex items-center gap-1">
+        <Link to={shopPath({ category: MERCH_CATEGORY })} className="text-primary inline-flex items-center gap-1">
           Browse EcoMerch <ArrowRight className="w-4 h-4" />
         </Link>
       </div>

@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useApp } from "@/context/AppContext";
+import { rememberPostLoginPath } from "@/lib/postLoginPath";
 
 /**
  * Routes landing-page CTAs into the app.
@@ -18,11 +19,7 @@ export function useLandingNav() {
         navigate(path);
         return;
       }
-      try {
-        sessionStorage.setItem("ecoswarm_redirect_after_login", path);
-      } catch {
-        /* storage unavailable */
-      }
+      rememberPostLoginPath(path);
       navigate("/login", { state: { from: path } });
     },
     [authUserId, navigate]

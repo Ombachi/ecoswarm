@@ -1,5 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Leaf, Mail, Phone, Globe } from "lucide-react";
+import { MERCH_CATEGORY, MERCH_LABEL, shopPath } from "@/lib/shopCatalog";
 
 export function PublicFooter() {
   const navigate = useNavigate();
@@ -30,7 +31,7 @@ export function PublicFooter() {
                   EcoMarket
                 </button>
               </li>
-              <li><button onClick={() => navigate("/merch")} className={link}>EcoMerch</button></li>
+              <li><button onClick={() => navigate(shopPath({ category: MERCH_CATEGORY }))} className={link}>{MERCH_LABEL}</button></li>
               <li>
                 <button onClick={() => navigate("/about")} className={link}>
                   About EcoSwarm

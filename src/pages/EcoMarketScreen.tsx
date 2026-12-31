@@ -6,16 +6,21 @@ import { cacheProducts, getCachedProducts, getCachedProductsTimestamp } from '@/
 import { CreateProductModal } from '@/components/ecomarket/CreateProductModal';
 import { ProductChat } from '@/components/ecomarket/ProductChat';
 import { AdvancedMediaViewer } from '@/components/common/AdvancedMediaViewer';
-import { usePurchase } from '@/hooks/usePurchase';
+import { useQueryClient } from '@tanstack/react-query';
+import { CheckoutDialog } from '@/components/ecomarket/CheckoutDialog';
+import { MERCH_QUERY_KEY, useMerchItems } from '@/hooks/useShopCatalog';
+import {
+  MERCH_CATEGORY, MERCH_LABEL, inShopCategory, isSoldOut, matchesShopSearch, parseBuyKey, type ShopItem,
+} from '@/lib/shopCatalog';
 import { PaymentWaitingModal } from '@/components/ecomarket/PaymentWaitingModal';
 import { toast } from 'sonner';
 import {
-  Search, Plus, Phone, Loader2, X, ShoppingBag, ChevronDown, ChevronLeft, ChevronRight, Bookmark, BookmarkCheck, MessageCircle,
-  Leaf, Check, Sparkles, Share2, ShieldCheck, ArrowUpDown,
+  Search, Plus, Phone, X, ShoppingBag, ChevronDown, ChevronLeft, ChevronRight, Bookmark, BookmarkCheck, MessageCircle,
+  Leaf, Share2, ArrowUpDown,
 } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { usePageMeta } from '@/hooks/usePageMeta';
-import { calculateSmartBuy, formatPointsWithKes } from '@/lib/ecoPointsConversion';
+import { formatPointsWithKes } from '@/lib/ecoPointsConversion';
 import { ProductGridSkeleton, EmptyState } from '@/components/common/Skeletons';
 
 type SortOption = 'newest' | 'price_asc' | 'price_desc' | 'name';
@@ -40,22 +45,7 @@ const ecoBadgeColors: Record<string, string> = {
   'Water Efficient': 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400',
 };
 
-interface Product {
-  id: string;
-  user_id: string;
-  org_name: string;
-  product_name: string;
-  category: string;
-  description: string;
-  media_url?: string;
-  media_type?: string;
-  media_urls?: { url: string; type: string }[];
-  badges: string[];
-  price: number;
-  contact_phone: string;
-  location?: string;
-  created_at: string;
-}
+type Product = ShopItem;
 
 const categoryFilters = [
   { id: '', label: 'All', emoji: '🛒' },
@@ -67,18 +57,28 @@ const categoryFilters = [
   { id: 'Fashion', label: 'Fashion', emoji: '👕' },
   { id: 'Food', label: 'Food', emoji: '🥗' },
   { id: 'Transport', label: 'Transport', emoji: '🚲' },
+  { id: MERCH_CATEGORY, label: MERCH_LABEL, emoji: '🎒' },
 ];
 
 export function EcoMarketScreen() {
   const { user, addPoints, showNotification, updateStats, isAdmin } = useApp();
   const navigate = useNavigate();
   usePageMeta('EcoMarket', 'Browse and buy eco-friendly products and services from verified Kenyan green businesses.');
-  const { processPurchase, isProcessing } = usePurchase();
+  const queryClient = useQueryClient();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { data: merchItems = [], isLoading: merchLoading } = useMerchItems();
   const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('');
+  // The category lives in the link, so /ecomarket?category=merch opens straight on EcoMerch.
+  const categoryFilter = searchParams.get('category') || '';
+  const setCategoryFilter = (id: string) =>
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (id) next.set('category', id); else next.delete('category');
+      return next;
+    }, { replace: true });
   const [sortBy, setSortBy] = useState<SortOption>('newest');
   const [expandedDesc, setExpandedDesc] = useState<string | null>(null);
   const orgName = user?.name || 'EcoSwarm';
@@ -98,25 +98,42 @@ export function EcoMarketScreen() {
 
   // Buy flow state
   const [buyProduct, setBuyProduct] = useState<Product | null>(null);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [pendingPayment, setPendingPayment] = useState<{ transactionId: string; phone: string; productName: string; amount: number; product: Product } | null>(null);
 
-  // Deep link from landing page: /ecomarket?buy=<productId> opens checkout
+  // Deep link: /ecomarket?buy=<productId> or ?buy=merch:<id> opens that item's checkout.
+  const buyParam = searchParams.get('buy');
   useEffect(() => {
-    const buyId = new URLSearchParams(window.location.search).get('buy');
-    if (!buyId || buyProduct) return;
-    const match = products.find((p) => p.id === buyId);
+    const wanted = parseBuyKey(buyParam);
+    if (!wanted) return;
+    if (wanted.kind === 'merch' ? merchLoading : isLoading) return;
+    const match = (wanted.kind === 'merch' ? merchItems : products).find((p) => p.id === wanted.id);
+    const done = () =>
+      setSearchParams((prev) => {
+        const next = new URLSearchParams(prev);
+        next.delete('buy');
+        return next;
+      }, { replace: true });
     if (match) {
-      setBuyProduct(match);
-      setShowConfirmModal(true);
-      window.history.replaceState(null, '', '/ecomarket');
+      if (isSoldOut(match)) toast.error('This item is out of stock');
+      else setBuyProduct(match);
+      done();
+      return;
     }
-  }, [products, buyProduct]);
-  const [phoneNumber, setPhoneNumber] = useState('');
-  const [couponCode, setCouponCode] = useState('');
-
-
-
+    if (wanted.kind === 'merch') {
+      toast.error('That item is no longer available');
+      done();
+      return;
+    }
+    // A product outside the loaded page or category: fetch it directly.
+    let cancelled = false;
+    supabase.from('products').select('*').eq('id', wanted.id).maybeSingle().then(({ data }) => {
+      if (cancelled) return;
+      if (data) setBuyProduct({ ...(data as any), kind: 'product', badges: (data as any).badges || [], media_urls: Array.isArray((data as any).media_urls) ? (data as any).media_urls : [] } as Product);
+      else toast.error('That item is no longer available');
+      done();
+    });
+    return () => { cancelled = true; };
+  }, [buyParam, products, merchItems, isLoading, merchLoading]);
 
   const trackInteraction = async (productId: string, type: 'view' | 'click' | 'save' | 'share') => {
     if (!user) return;
@@ -195,6 +212,12 @@ export function EcoMarketScreen() {
         .order('created_at', { ascending: false })
         .limit(PRODUCT_PAGE_SIZE);
 
+      if (categoryFilter === MERCH_CATEGORY) {
+        // EcoMerch items come from their own list.
+        setProducts([]);
+        setHasMore(false);
+        return;
+      }
       if (categoryFilter) {
         query = query.eq('category', categoryFilter);
       }
@@ -211,6 +234,7 @@ export function EcoMarketScreen() {
 
       const parsed = rows.map((p: any) => ({
         ...p,
+        kind: 'product',
         badges: p.badges || [],
         media_urls: Array.isArray(p.media_urls) ? p.media_urls : [],
       })) as Product[];
@@ -236,7 +260,7 @@ export function EcoMarketScreen() {
         if (Date.now() - ts < 3600000) {
           const cached = await getCachedProducts();
           if (cached.length > 0) {
-            setProducts(cached.map(p => ({ ...p, created_at: '', contact_phone: '', media_urls: [] } as any)));
+            setProducts(cached.map(p => ({ ...p, kind: 'product', created_at: '', contact_phone: '', media_urls: [] } as any)));
             toast.info('Showing cached products (offline)');
             return;
           }
@@ -276,9 +300,9 @@ export function EcoMarketScreen() {
             .select('*')
             .or(`product_name.ilike.%${safeQ}%,org_name.ilike.%${safeQ}%,description.ilike.%${safeQ}%`)
             .limit(50);
-          setSearchResults((fallback || []).map((p: any) => ({ ...p, badges: p.badges || [], media_urls: Array.isArray(p.media_urls) ? p.media_urls : [] })) as Product[]);
+          setSearchResults((fallback || []).map((p: any) => ({ ...p, kind: 'product', badges: p.badges || [], media_urls: Array.isArray(p.media_urls) ? p.media_urls : [] })) as Product[]);
         } else {
-          setSearchResults((data || []).map((p: any) => ({ ...p, badges: p.badges || [], media_urls: Array.isArray(p.media_urls) ? p.media_urls : [] })) as Product[]);
+          setSearchResults((data || []).map((p: any) => ({ ...p, kind: 'product', badges: p.badges || [], media_urls: Array.isArray(p.media_urls) ? p.media_urls : [] })) as Product[]);
         }
       } catch {
         setSearchResults(null);
@@ -289,11 +313,11 @@ export function EcoMarketScreen() {
     return () => clearTimeout(timer);
   }, [searchQuery]);
 
-  const baseProducts = searchResults !== null ? searchResults : products;
-  // Search results are not category-scoped server-side, so scope them here.
-  const scopedProducts = searchResults !== null && categoryFilter
-    ? baseProducts.filter((p) => p.category === categoryFilter)
-    : baseProducts;
+  // One list: products (searched on the server) plus EcoMerch items, then the chosen category.
+  const scopedProducts = [
+    ...(searchResults !== null ? searchResults : products),
+    ...merchItems.filter((m) => matchesShopSearch(m, searchQuery)),
+  ].filter((item) => inShopCategory(item, categoryFilter));
 
   const filteredProducts = [...scopedProducts].sort((a, b) => {
     switch (sortBy) {
@@ -342,7 +366,7 @@ export function EcoMarketScreen() {
 
       if (error) throw error;
 
-      setProducts([{ ...newProduct, badges: newProduct.badges || [], media_urls: Array.isArray(newProduct.media_urls) ? newProduct.media_urls as any : [] } as Product, ...products]);
+      setProducts([{ ...newProduct, kind: 'product', badges: newProduct.badges || [], media_urls: Array.isArray(newProduct.media_urls) ? newProduct.media_urls as any : [] } as Product, ...products]);
 
       // Email subscribed users about the new EcoMarket listing (fire-and-forget).
       supabase.functions.invoke('notify-new-content', {
@@ -427,27 +451,7 @@ export function EcoMarketScreen() {
     color: 'eco-gradient-bg text-white',
   });
 
-  const handleBuyClick = (product: Product) => {
-    setBuyProduct(product);
-    setShowConfirmModal(true);
-    setPhoneNumber('');
-    setCouponCode('');
-  };
-
-  const handleConfirmPurchase = async () => {
-    if (!buyProduct || !user) return;
-
-    if (!phoneNumber.trim()) {
-      toast.error('Please enter your M-Pesa phone number');
-      return;
-    }
-
-    const result = await processPurchase({ productId: buyProduct.id, phoneNumber, couponCode });
-    if (result) {
-      setShowConfirmModal(false);
-      setPendingPayment({ transactionId: result.transactionId, phone: phoneNumber.trim(), productName: buyProduct.product_name, amount: result.cashPaid, product: buyProduct });
-    }
-  };
+  const handleBuyClick = (product: Product) => setBuyProduct(product);
   // Sub-views removed — now standalone pages at /inbox, /purchases, /earnings
 
   if (isLoading) {
@@ -456,7 +460,7 @@ export function EcoMarketScreen() {
         <div className="sticky top-0 z-30 bg-background/95 backdrop-blur-lg border-b border-border px-4 py-3">
           <div className="max-w-6xl mx-auto w-full">
             <h1 className="text-xl font-bold text-foreground">EcoMarket</h1>
-            <p className="text-xs text-muted-foreground">Eco-friendly products &amp; services</p>
+            <p className="text-xs text-muted-foreground">Eco-friendly products, EcoMerch &amp; Swarm Kits</p>
           </div>
         </div>
         <div className="p-4 pb-24 max-w-6xl mx-auto w-full">
@@ -475,7 +479,7 @@ export function EcoMarketScreen() {
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h1 className="text-xl font-bold text-foreground">EcoMarket</h1>
-            <p className="text-xs text-muted-foreground">Eco-friendly products & services</p>
+            <p className="text-xs text-muted-foreground">Eco-friendly products, EcoMerch & Swarm Kits</p>
           </div>
           {isAdmin && (
             <button
@@ -539,7 +543,7 @@ export function EcoMarketScreen() {
         {/* Sort + result count */}
         <div className="flex items-center justify-between gap-2 mt-3">
           <span className="text-[11px] text-muted-foreground">
-            {filteredProducts.length} {filteredProducts.length === 1 ? 'product' : 'products'}
+            {filteredProducts.length} {filteredProducts.length === 1 ? 'item' : 'items'}
           </span>
           <label className="relative flex items-center">
             <ArrowUpDown className="absolute left-2.5 w-3.5 h-3.5 text-muted-foreground pointer-events-none" aria-hidden="true" />
@@ -589,13 +593,15 @@ export function EcoMarketScreen() {
                 const currentMediaIdx = getMediaIndex(product.id);
                 const currentMedia = media[currentMediaIdx];
                 const isSaved = savedProducts.has(product.id);
-                const isOwnProduct = user && product.user_id === user.id;
+                const isMerch = product.kind === 'merch';
+                const soldOut = isSoldOut(product);
+                const isOwnProduct = !isMerch && user && product.user_id === user.id;
                 const buyState = getBuyButtonState(product.price);
 
                 return (
                   <article
-                    key={product.id}
-                    data-product-id={product.id}
+                    key={`${product.kind}-${product.id}`}
+                    data-product-id={product.kind === 'product' ? product.id : undefined}
                     className="eco-card overflow-hidden animate-slide-up"
                     style={{ animationDelay: `${Math.min(index, 5) * 0.08}s` }}
                   >
@@ -641,6 +647,7 @@ export function EcoMarketScreen() {
                         </p>
                         <h3 className="text-lg font-bold text-foreground leading-tight">{product.product_name}</h3>
                       </div>
+                      {!isMerch && (
                       <button
                         onClick={() => toggleSave(product.id)}
                         className={`p-2 rounded-full transition-colors flex-shrink-0 ${isSaved ? 'text-primary' : 'text-muted-foreground hover:text-primary'}`}
@@ -649,6 +656,7 @@ export function EcoMarketScreen() {
                       >
                         {isSaved ? <BookmarkCheck className="w-5 h-5" /> : <Bookmark className="w-5 h-5" />}
                       </button>
+                      )}
                     </div>
 
                     {/* Description */}
@@ -681,14 +689,21 @@ export function EcoMarketScreen() {
                     {/* Price + Actions */}
                     <div className="pt-3 border-t border-border space-y-2.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-lg font-bold text-foreground">KSh {product.price.toLocaleString()}</span>
+                        <span className="text-lg font-bold text-foreground">
+                          KSh {product.price.toLocaleString()}
+                          {isMerch && (
+                            <span className="block text-[11px] font-medium text-muted-foreground">
+                              {soldOut ? 'Out of stock' : `${product.stock} in stock`}
+                            </span>
+                          )}
+                        </span>
                         <div className="flex items-center gap-2">
                           {/* Share button */}
                           <button
                             onClick={async () => {
-                              trackInteraction(product.id, 'share');
+                              if (!isMerch) trackInteraction(product.id, 'share');
                               const shareText = `🌿 Check out "${product.product_name}" by ${product.org_name} on EcoMarket!\n\nKSh ${product.price.toLocaleString()}\n${product.description.substring(0, 100)}...\n\n`;
-                              const shareUrl = `${window.location.origin}/ecomarket`;
+                              const shareUrl = `${window.location.origin}/ecomarket${isMerch ? `?category=${MERCH_CATEGORY}` : ''}`;
                               if (navigator.share) {
                                 try {
                                   await navigator.share({ title: product.product_name, text: shareText, url: shareUrl });
@@ -708,7 +723,7 @@ export function EcoMarketScreen() {
                           >
                             <Share2 className="w-4 h-4" />
                           </button>
-                          {!isOwnProduct && (
+                          {!isOwnProduct && !isMerch && (
                             <button
                               onClick={() => setChatProduct({
                                 id: product.id,
@@ -724,7 +739,7 @@ export function EcoMarketScreen() {
                           )}
                           <a
                             href={`tel:${product.contact_phone}`}
-                            onClick={() => trackInteraction(product.id, 'click')}
+                            onClick={() => { if (!isMerch) trackInteraction(product.id, 'click'); }}
                             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-muted text-foreground text-sm font-medium hover:bg-primary/10 transition-all"
                             aria-label="Call EcoSwarm Support"
                           >
@@ -737,10 +752,11 @@ export function EcoMarketScreen() {
                       {!isOwnProduct && (
                         <button
                           onClick={() => handleBuyClick(product)}
-                          className={`w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] ${buyState.color}`}
+                          disabled={soldOut}
+                          className={`w-full py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed ${buyState.color}`}
                         >
                           <Leaf className="w-4 h-4" />
-                          {buyState.label}
+                          {soldOut ? 'Out of stock' : buyState.label}
                         </button>
                       )}
                     </div>
@@ -758,76 +774,18 @@ export function EcoMarketScreen() {
           )}
         </>
 
-      {/* ── Purchase Confirmation Modal ── */}
-      {showConfirmModal && buyProduct && user && (
-        <div className="fixed inset-0 z-[60] bg-black/60 flex items-end sm:items-center justify-center" onClick={() => !isProcessing && setShowConfirmModal(false)}>
-          <div
-            className="bg-card w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl p-6 space-y-5 animate-slide-up pb-safe"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="text-center">
-              <div className="w-14 h-14 rounded-full eco-gradient-bg flex items-center justify-center mx-auto mb-3">
-                <ShoppingBag className="w-7 h-7 text-white" />
-              </div>
-              <h3 className="text-lg font-bold text-foreground">Confirm Purchase</h3>
-              <p className="text-sm text-muted-foreground mt-1">{buyProduct.product_name}</p>
-            </div>
-
-            {/* Breakdown */}
-            <div className="bg-muted/50 rounded-xl p-4 space-y-2.5">
-              <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Total price</span>
-                <span className="font-semibold text-foreground">KSh {buyProduct.price.toLocaleString()}</span>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Paid in full via M-Pesa. Have a promo code? Add it below and the discount is applied at payment.
-              </p>
-            </div>
-
-            {/* Coupon code */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">Promo code (optional)</label>
-              <input
-                type="text"
-                value={couponCode}
-                onChange={(e) => setCouponCode(e.target.value.toUpperCase())}
-                placeholder="e.g. WORLDENVDAY"
-                className="eco-input py-2.5 text-sm uppercase"
-              />
-            </div>
-
-            {/* M-Pesa phone input */}
-            <div>
-              <label className="text-sm font-medium text-foreground mb-1.5 block">M-Pesa Phone Number</label>
-              <input
-                type="tel"
-                value={phoneNumber}
-                onChange={(e) => setPhoneNumber(e.target.value)}
-                placeholder="e.g. 0712345678"
-                className="eco-input py-2.5 text-sm"
-              />
-            </div>
-
-            {/* Confirm buttons */}
-            <div className="flex gap-3">
-              <button
-                onClick={() => setShowConfirmModal(false)}
-                disabled={isProcessing}
-                className="flex-1 py-3 rounded-xl border border-border text-foreground font-medium text-sm hover:bg-muted transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={handleConfirmPurchase}
-                disabled={isProcessing}
-                className="flex-1 py-3 rounded-xl eco-gradient-bg text-white font-bold text-sm flex items-center justify-center gap-2 active:scale-[0.98] transition-all disabled:opacity-60"
-              >
-                {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Check className="w-4 h-4" />}
-                Confirm &amp; Pay
-              </button>
-            </div>
-          </div>
-        </div>
+      {/* ── One checkout for every item ── */}
+      {buyProduct && user && (
+        <CheckoutDialog
+          key={`${buyProduct.kind}-${buyProduct.id}`}
+          item={buyProduct}
+          defaultName={user.name}
+          onClose={() => setBuyProduct(null)}
+          onStarted={(payment) => {
+            setPendingPayment({ ...payment, product: buyProduct });
+            setBuyProduct(null);
+          }}
+        />
       )}
 
       {pendingPayment && (
@@ -837,8 +795,8 @@ export function EcoMarketScreen() {
           phone={pendingPayment.phone}
           productName={pendingPayment.productName}
           amount={pendingPayment.amount}
-          onClose={() => setPendingPayment(null)}
-          onRetry={() => { const p = pendingPayment.product; setPendingPayment(null); setBuyProduct(p); setShowConfirmModal(true); }}
+          onClose={() => { setPendingPayment(null); queryClient.invalidateQueries({ queryKey: MERCH_QUERY_KEY }); }}
+          onRetry={() => { const p = pendingPayment.product; setPendingPayment(null); setBuyProduct(p); }}
           onViewPurchases={() => { setPendingPayment(null); navigate('/purchases'); }}
         />
       )}

@@ -31,6 +31,15 @@ export function peekPostLoginPath(): string | null {
   return null;
 }
 
+/** Where to send someone who has just signed in: the page they were heading to, else their home. */
+export function postLoginDestination(fallback = '/dashboard'): string {
+  const path = peekPostLoginPath();
+  if (!path) return fallback;
+  const page = path.split(/[?#]/)[0];
+  // Never bounce back to a page that itself redirects signed-in people.
+  return ['/', '/login', '/signup', '/welcome'].includes(page) ? fallback : path;
+}
+
 export function clearPostLoginPath(): void {
   try {
     localStorage.removeItem(KEY);

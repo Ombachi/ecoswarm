@@ -12,6 +12,8 @@ import { NotificationProvider } from "@/context/NotificationContext";
 import { LayoutProvider } from "@/context/LayoutContext";
 import { Loader2 } from "lucide-react";
 import { useAnalyticsTracker } from "@/hooks/useAnalyticsTracker";
+import { clearPostLoginPath, peekPostLoginPath, postLoginDestination } from "@/lib/postLoginPath";
+import { MERCH_CATEGORY, shopPath } from "@/lib/shopCatalog";
 
 // Critical path - loaded immediately
 import { LoginScreen } from "@/pages/LoginScreen";
@@ -27,7 +29,6 @@ const ToolsScreen = lazy(() => import("@/pages/ToolsScreen").then(m => ({ defaul
 const ProfileScreen = lazy(() => import("@/pages/ProfileScreen").then(m => ({ default: m.ProfileScreen })));
 const AboutScreen = lazy(() => import("@/pages/AboutScreen").then(m => ({ default: m.AboutScreen })));
 const PublicCoursesScreen = lazy(() => import("@/pages/PublicCoursesScreen").then(m => ({ default: m.PublicCoursesScreen })));
-const PublicMerchScreen = lazy(() => import("@/pages/PublicMerchScreen").then(m => ({ default: m.PublicMerchScreen })));
 const PublicMarketScreen = lazy(() => import("@/pages/PublicMarketScreen").then(m => ({ default: m.PublicMarketScreen })));
 const SettingsScreen = lazy(() => import("@/pages/SettingsScreen").then(m => ({ default: m.SettingsScreen })));
 const EditProfileScreen = lazy(() => import("@/pages/EditProfileScreen").then(m => ({ default: m.EditProfileScreen })));
@@ -41,7 +42,6 @@ const LandingPage = lazy(() => import("@/pages/LandingPage").then(m => ({ defaul
 const AdminPanel = lazy(() => import("@/pages/AdminPanel").then(m => ({ default: m.AdminPanel })));
 const InboxScreen = lazy(() => import("@/pages/InboxScreen").then(m => ({ default: m.InboxScreen })));
 const CalendarScreen = lazy(() => import("@/pages/CalendarScreen").then(m => ({ default: m.CalendarScreen })));
-const EcoMerchScreen = lazy(() => import("@/pages/EcoMerchScreen").then(m => ({ default: m.EcoMerchScreen })));
 const PurchasesScreen = lazy(() => import("@/pages/PurchasesScreen").then(m => ({ default: m.PurchasesScreen })));
 const EarningsScreen = lazy(() => import("@/pages/EarningsScreen").then(m => ({ default: m.EarningsScreen })));
 const CertificateVerifyScreen = lazy(() => import("@/pages/CertificateVerifyScreen").then(m => ({ default: m.CertificateVerifyScreen })));
@@ -78,6 +78,13 @@ function ScrollToTop() {
 
 function AppRoutes() {
   const { isLoading, authUserId, isAdmin } = useApp();
+  const location = useLocation();
+  const here = location.pathname + location.search;
+
+  // The page a visitor was heading to before signing in is forgotten once they reach it.
+  useEffect(() => {
+    if (authUserId && peekPostLoginPath() === here) clearPostLoginPath();
+  }, [authUserId, here]);
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -85,6 +92,8 @@ function AppRoutes() {
 
   const hasSession = Boolean(authUserId);
   const isAuthenticated = hasSession;
+  // Where a signed-in person lands: the item or page they chose before signing in, else their home.
+  const home = isAdmin ? "/admin" : postLoginDestination("/dashboard");
 
   const requireAuthed = (element: JSX.Element) => {
     if (!isAuthenticated) return <Navigate to="/" replace />;
@@ -103,11 +112,11 @@ function AppRoutes() {
         <AnalyticsTracker />
         <Suspense fallback={<LoadingScreen />}>
           <Routes>
-            <Route path="/" element={isAuthenticated ? <Navigate to={isAdmin ? "/admin" : "/dashboard"} replace /> : <LandingPage />} />
+            <Route path="/" element={isAuthenticated ? <Navigate to={home} replace /> : <LandingPage />} />
             <Route path="/welcome" element={<Navigate to="/" replace />} />
             <Route path="/onboarding" element={<OnboardingScreen />} />
-            <Route path="/login" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <LoginScreen />} />
-            <Route path="/signup" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <SignupScreen />} />
+            <Route path="/login" element={isAuthenticated ? <Navigate to={home} replace /> : <LoginScreen />} />
+            <Route path="/signup" element={isAuthenticated ? <Navigate to={home} replace /> : <SignupScreen />} />
             <Route path="/forgot-password" element={isAuthenticated ? <Navigate to="/dashboard" replace /> : <ForgotPasswordScreen />} />
             <Route path="/reset-password" element={<ResetPasswordScreen />} />
             <Route path="/about" element={<AboutScreen />} />
@@ -129,7 +138,7 @@ function AppRoutes() {
             <Route path="/module/:moduleId" element={<ErrorBoundary>{authedRoute(<ModuleScreen />)}</ErrorBoundary>} />
             <Route path="/inbox" element={<ErrorBoundary>{authedRoute(<InboxScreen />)}</ErrorBoundary>} />
             <Route path="/calendar" element={authedRoute(<CalendarScreen />)} />
-            <Route path="/merch" element={<ErrorBoundary>{isAuthenticated ? authedRoute(<EcoMerchScreen />) : <PublicMerchScreen />}</ErrorBoundary>} />
+            <Route path="/merch" element={<Navigate to={shopPath({ category: MERCH_CATEGORY })} replace />} />
             <Route path="/purchases" element={<ErrorBoundary>{authedRoute(<PurchasesScreen />)}</ErrorBoundary>} />
             <Route path="/certificates" element={<ErrorBoundary>{authedRoute(<CertificatesScreen />)}</ErrorBoundary>} />
             <Route path="/earnings" element={<ErrorBoundary>{authedRoute(<EarningsScreen />)}</ErrorBoundary>} />

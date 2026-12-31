@@ -6,6 +6,7 @@ import { ChevronRight, MapPin, User, Loader2 } from "lucide-react";
 import { kenyanCounties } from "@/data/kenyanCounties";
 import { INTERNATIONAL_COUNTY, isPlaceholderName, locationFor } from "@/lib/identity";
 import { toast } from "sonner";
+import { postLoginDestination } from "@/lib/postLoginPath";
 
 export function OnboardingScreen() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ export function OnboardingScreen() {
       if (error) throw error;
       if (!data || data.length === 0) throw new Error("Your profile was not found");
       await refreshUser();
-      navigate("/dashboard");
+      navigate(postLoginDestination("/dashboard"));
     } catch (error) {
       toast.error(`Could not save your details: ${(error as Error)?.message || "please try again"}`);
     } finally {
