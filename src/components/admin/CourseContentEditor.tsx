@@ -176,9 +176,10 @@ export function CourseContentEditor({ courseId, courseTitle, onBack }: CourseCon
       toast.success(isNew ? 'Question created!' : 'Question updated!');
       setEditingQuestion(null);
       await loadContent();
-    } catch {
-      toast.error('Failed to save question');
-    } finally {
+   } catch (err: any) {
+  console.error('saveQuestion error:', err);
+  toast.error(err?.message || err?.details || 'Failed to save question');
+}
       setIsSaving(false);
     }
   };
