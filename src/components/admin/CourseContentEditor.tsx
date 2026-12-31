@@ -203,7 +203,16 @@ export function CourseContentEditor({ courseId, courseTitle, onBack }: CourseCon
       const { data, error } = await supabase.functions.invoke('generate-course-content', {
         body: { mode: 'section', courseTitle, topic },
       });
-      if (error) throw error;
+if (error) {
+  let detail = error.message;
+  if ((error as any).context) {
+    try {
+      const body = await (error as any).context.json();
+      if (body?.error) detail = body.error;
+    } catch {}
+  }
+  throw new Error(detail);
+}
       if ((data as any)?.error) throw new Error((data as any).error);
       const generated = (data as any)?.content ?? '';
       setEditingSection({
