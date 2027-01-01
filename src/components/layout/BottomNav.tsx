@@ -1,12 +1,12 @@
-import { Home, ShoppingBag, Wrench, User } from 'lucide-react';
+import { Home, ShoppingBag, GraduationCap, Award } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const navItems = [
   { icon: Home, label: 'Home', path: '/dashboard' },
   { icon: ShoppingBag, label: 'EcoMarket', path: '/ecomarket' },
-  { icon: Wrench, label: 'Tools', path: '/tools' },
-  { icon: User, label: 'Profile', path: '/profile' },
+  { icon: GraduationCap, label: 'Academy', path: '/courses' },
+  { icon: Award, label: 'My Certificates', path: '/certificates' },
 ];
 
 export function BottomNav() {
@@ -23,7 +23,7 @@ export function BottomNav() {
               key={item.path}
               onClick={() => navigate(item.path)}
               className={cn(
-                'flex flex-col items-center justify-center gap-1 w-16 h-full transition-all duration-200',
+                'flex flex-col items-center justify-center gap-1 min-w-0 flex-1 h-full transition-all duration-200',
                 isActive ? 'text-primary' : 'text-muted-foreground'
               )}
             >

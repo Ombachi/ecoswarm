@@ -361,3 +361,42 @@
 .stagger-3 { animation-delay: 0.3s; }
 .stagger-4 { animation-delay: 0.4s; }
 .stagger-5 { animation-delay: 0.5s; }
+
+@layer components {
+  .course-content {
+    display: flow-root;
+  }
+
+  .course-content img.course-image-center {
+    display: block;
+    float: none;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+  }
+
+  .course-content img.course-image-left,
+  .course-content img.course-image-right {
+    display: block;
+    float: none;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin: 1rem auto;
+  }
+
+  @media (min-width: 640px) {
+    .course-content img.course-image-left {
+      float: left;
+      width: 44%;
+      margin: 0.5rem 1.25rem 1rem 0;
+    }
+
+    .course-content img.course-image-right {
+      float: right;
+      width: 44%;
+      margin: 0.5rem 0 1rem 1.25rem;
+    }
+  }
+}

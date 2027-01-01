@@ -7,7 +7,6 @@ import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { supabase } from '@/integrations/supabase/client';
 import { 
   ChevronLeft, 
-  User, 
   Bell, 
   Moon, 
   Globe, 
@@ -70,13 +69,6 @@ export function SettingsScreen() {
     {
       title: 'Account',
       items: [
-        {
-          icon: User,
-          label: 'Edit Profile',
-          description: 'Update your name, photo, and bio',
-          action: () => navigate('/edit-profile'),
-          type: 'link' as const,
-        },
         ...(isAdmin ? [{
           icon: Settings2,
           label: 'Admin Panel',
@@ -182,7 +174,7 @@ export function SettingsScreen() {
         )}
 
         {/* Settings Groups */}
-        {settingsGroups.map((group) => (
+        {settingsGroups.filter((group) => group.items.length > 0).map((group) => (
           <div key={group.title}>
             <h3 className="text-sm font-semibold text-muted-foreground mb-3 px-1">
               {group.title.toUpperCase()}

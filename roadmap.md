@@ -27,3 +27,11 @@
 - [ ] Package the existing bee-and-leaf symbol as the official EcoSwarm logo with print-ready files
 - [ ] Generate and inspect sample EcoMerch and sustainable-product concepts using the official logo
 - [ ] Explain how printers should use the logo files on merchandise
+
+## Current request: learner navigation and course images
+- [x] Add Academy and EcoMarket to desktop navigation; remove My Profile
+- [x] Give mobile learners direct Academy and My Certificates buttons
+- [x] Remove Edit Profile from Settings
+- [x] Add image placement controls and shared mobile-friendly text wrapping
+- [x] Verify mobile navigation and image placement in an isolated browser view; TypeScript passes
+- [ ] Verify signed-in desktop navigation and Settings in the app — waiting on sign-in access; Lovable Cloud rejected the test session request

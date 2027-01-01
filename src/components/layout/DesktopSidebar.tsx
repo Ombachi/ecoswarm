@@ -1,6 +1,6 @@
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '@/context/AppContext';
-import { Home, Leaf, Settings, User, ShoppingBag, MessageSquare, Award } from 'lucide-react';
+import { Home, Leaf, Settings, GraduationCap, ShoppingBag, MessageSquare, Award } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { AvatarFallback } from '@/components/common/AvatarFallback';
 
@@ -11,10 +11,11 @@ export function DesktopSidebar() {
 
   const navItems = [
     { icon: Home, label: 'Dashboard', path: '/dashboard' },
+    { icon: GraduationCap, label: 'Climate Academy', path: '/courses' },
+    { icon: ShoppingBag, label: 'EcoMarket', path: '/ecomarket' },
     { icon: ShoppingBag, label: 'My Purchases', path: '/purchases' },
     { icon: MessageSquare, label: 'Messages', path: '/inbox' },
     { icon: Award, label: 'My Certificates', path: '/certificates' },
-    { icon: User, label: 'My Profile', path: '/profile' },
     { icon: Settings, label: 'Settings', path: '/settings' },
   ];
 

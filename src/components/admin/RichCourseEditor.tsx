@@ -41,6 +41,7 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
   const ref = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
   const [busy, setBusy] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<HTMLImageElement | null>(null);
   const [, force] = useState(0);
 
   // Set initial content once
@@ -56,6 +57,7 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
     if (!ref.current || !initialized.current) return;
     if (value !== ref.current.innerHTML) {
       ref.current.innerHTML = value || '';
+      setSelectedImage(null);
       force((n) => n + 1);
     }
   }, [value]);
@@ -74,6 +76,19 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
   const insertHTML = (html: string) => {
     ref.current?.focus();
     document.execCommand('insertHTML', false, html);
+    emit();
+  };
+
+  const placeImage = (placement: 'left' | 'center' | 'right') => {
+    if (!selectedImage || !ref.current?.contains(selectedImage)) return;
+    selectedImage.classList.remove('w-full', 'course-image-left', 'course-image-center', 'course-image-right');
+    selectedImage.classList.add(`course-image-${placement}`);
+    // Replace only layout properties; preserve other pasted image styling.
+    for (const property of ['float', 'width', 'height', 'max-width', 'display', 'margin', 'margin-left', 'margin-right', 'margin-top', 'margin-bottom']) {
+      selectedImage.style.removeProperty(property);
+    }
+    selectedImage.removeAttribute('width');
+    selectedImage.removeAttribute('height');
     emit();
   };
 
@@ -116,7 +131,7 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
       try {
         const url = await uploadCourseMedia(f);
         if (kind === 'image') {
-          insertHTML(`<img src="${escapeHtml(url)}" alt="${escapeHtml(f.name)}" class="w-full rounded-xl my-3 max-h-[400px] object-contain" /><p><br/></p>`);
+          insertHTML(`<img src="${escapeHtml(url)}" alt="${escapeHtml(f.name)}" class="course-image-center rounded-xl my-3 max-h-[400px] object-contain" /><p><br/></p>`);
         } else if (kind === 'video') {
           insertHTML(`<video src="${escapeHtml(url)}" controls class="w-full rounded-xl my-3 max-h-[300px]"></video><p><br/></p>`);
         } else {
@@ -204,15 +219,42 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
           )}
         </div>
       </div>
+      <div className="flex flex-wrap items-center gap-2 p-2 border-b border-border bg-muted/10">
+        <span className="text-xs text-muted-foreground">Click an image to position it:</span>
+        {([
+          ['left', 'Left with Text Wrap'],
+          ['center', 'Center Block'],
+          ['right', 'Right with Text Wrap'],
+        ] as const).map(([placement, label]) => (
+          <button
+            key={placement}
+            type="button"
+            disabled={!selectedImage || !ref.current?.contains(selectedImage)}
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => placeImage(placement)}
+            aria-pressed={selectedImage?.classList.contains(`course-image-${placement}`) || false}
+            className="rounded-md border border-border px-2 py-1 text-xs hover:bg-muted disabled:opacity-40 disabled:cursor-not-allowed aria-pressed:bg-primary/10 aria-pressed:text-primary"
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="relative">
         <div
           ref={ref}
           contentEditable
+          role="textbox"
+          aria-label="Course content"
+          aria-multiline="true"
+          onClick={(event) => {
+            const target = event.target;
+            setSelectedImage(target instanceof HTMLImageElement ? target : null);
+          }}
           onInput={emit}
           onPaste={onPaste}
           className={cn(
             'min-h-[280px] max-h-[60vh] overflow-y-auto outline-none p-3 text-sm text-foreground',
-            'prose prose-sm max-w-none',
+            'course-content prose prose-sm max-w-none',
             '[&_h3]:text-lg [&_h3]:font-bold [&_h3]:text-foreground [&_h3]:mt-3 [&_h3]:mb-2',
             '[&_h4]:text-base [&_h4]:font-bold [&_h4]:text-foreground [&_h4]:mt-2 [&_h4]:mb-1',
             '[&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-muted-foreground [&_blockquote]:my-2',
@@ -220,7 +262,7 @@ export function RichCourseEditor({ value, onChange, placeholder, className }: Ri
             '[&_a]:text-primary [&_a]:underline [&_a]:break-all',
             '[&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline',
             '[&_p]:my-1',
-            '[&_img]:rounded-xl [&_img]:my-3 [&_img]:max-h-[400px] [&_img]:object-contain',
+            '[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-3 [&_img]:max-h-[400px] [&_img]:object-contain [&_img]:cursor-pointer',
             '[&_video]:w-full [&_video]:rounded-xl [&_video]:my-3',
             '[&_iframe]:w-full [&_iframe]:h-full',
           )}

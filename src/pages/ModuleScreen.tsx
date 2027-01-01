@@ -45,7 +45,7 @@ function RenderCourseContent({ content, large = false }: { content: string; larg
   return (
     <div
       className={
-        'prose prose-sm max-w-none text-foreground ' +
+        'course-content prose prose-sm max-w-none text-foreground ' +
         (large
           ? '[&_h2]:text-2xl [&_h3]:text-xl [&_h4]:text-lg [&_p]:text-lg [&_li]:text-lg [&_blockquote]:text-lg '
           : '[&_h2]:text-xl [&_h3]:text-lg [&_h4]:text-base [&_p]:text-sm [&_li]:text-sm ') +
@@ -57,7 +57,7 @@ function RenderCourseContent({ content, large = false }: { content: string; larg
         '[&_a]:text-primary [&_a]:underline [&_a]:break-words hover:[&_a]:opacity-80 ' +
         '[&_b]:font-bold [&_strong]:font-bold [&_i]:italic [&_em]:italic [&_u]:underline ' +
         '[&_p]:my-1.5 [&_p]:leading-relaxed ' +
-        '[&_img]:w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-3 [&_img]:max-h-[60vh] [&_img]:object-contain ' +
+        '[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-xl [&_img]:my-3 [&_img]:max-h-[60vh] [&_img]:object-contain ' +
         '[&_video]:w-full [&_video]:h-auto [&_video]:aspect-video [&_video]:rounded-xl [&_video]:my-3 [&_video]:bg-black ' +
         '[&_iframe]:w-full [&_iframe]:h-auto [&_iframe]:aspect-video [&_iframe]:rounded-xl [&_iframe]:my-3 [&_iframe]:border-0 ' +
         '[&_.aspect-video>iframe]:h-full [&_.aspect-video>iframe]:my-0 [&_.aspect-video>iframe]:rounded-none ' +
