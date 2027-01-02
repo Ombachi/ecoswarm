@@ -29,6 +29,7 @@ export function DashboardScreen() {
 
   const [products, setProducts] = useState<Product[]>([]);
   const [progress, setProgress] = useState<CourseProgress | null>(null);
+  const schoolProgress = useSchoolProgress(user?.id);
 
   const loadFeed = useCallback(async () => {
     const productsRes = await supabase
@@ -139,24 +140,6 @@ export function DashboardScreen() {
             <button
               onClick={() => navigate("/tools")}
               className="eco-card-elevated w-full text-left p-6 flex items-center gap-4"
-   {/* School credentials tracker */}
-{schoolProgress.data && (
-  <section aria-labelledby="dashboard-credentials-heading" className="space-y-3">
-    <div className="flex items-center justify-between">
-      <h2 id="dashboard-credentials-heading" className="font-semibold text-foreground">
-        {isSwahili ? "Vyeti vya Shule" : "School credentials"}
-      </h2>
-      <Link to="/certificates" className="text-xs font-medium text-primary inline-flex items-center">
-        {isSwahili ? "Vyeti vyangu" : "My Certificates"} <ChevronRight className="w-3.5 h-3.5" />
-      </Link>
-    </div>
-    <SchoolCredentialTracker
-      schools={schoolProgress.data.schools}
-      userName={user.name}
-      activeCategory={schoolProgress.data.schools.find((s) => s.earned)?.name}
-    />
-  </section>
-)}           
             >
               <div className="w-12 h-12 rounded-2xl eco-gradient-bg flex items-center justify-center flex-shrink-0">
                 <GraduationCap className="w-6 h-6 text-primary-foreground" />
@@ -173,6 +156,25 @@ export function DashboardScreen() {
             </button>
           )}
         </section>
+
+        {/* School credentials tracker */}
+        {schoolProgress.data && (
+          <section aria-labelledby="dashboard-credentials-heading" className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 id="dashboard-credentials-heading" className="font-semibold text-foreground">
+                {isSwahili ? "Vyeti vya Shule" : "School credentials"}
+              </h2>
+              <Link to="/certificates" className="text-xs font-medium text-primary inline-flex items-center">
+                {isSwahili ? "Vyeti vyangu" : "My Certificates"} <ChevronRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+            <SchoolCredentialTracker
+              schools={schoolProgress.data.schools}
+              userName={user.name}
+              activeCategory={schoolProgress.data.schools.find((s) => s.earned)?.name}
+            />
+          </section>
+        )}
 
         {/* The five schools */}
         <section aria-labelledby="dashboard-schools-title">

@@ -105,7 +105,7 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
           />
         </motion.div>
 
-              {/* Next step in School track */}
+        {/* Next step in School track */}
         {nextStep && onGo && (
           <motion.div
             initial={{ opacity: 0, y: 15 }}
@@ -208,7 +208,7 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
             Back to Climate Academy
           </button>
         </motion.div>
- 
+      </div>
     </div>
   );
 }
