@@ -105,20 +105,6 @@ export function AdminPanel() {
       <div className="p-4">
         <Tabs defaultValue="analytics">
           <TabsList className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 mb-4 h-auto bg-transparent p-0">
-            {[
-              { value: 'analytics', icon: BarChart3, label: 'Analytics', badge: 0 },
-              { value: 'users', icon: Users, label: 'Users', badge: 0 },
-              { value: 'courses', icon: GraduationCap, label: 'Courses', badge: 0 },
-              { value: 'disputes', icon: AlertTriangle, label: 'Disputes', badge: badgeCounts.disputes },
-              { value: 'payouts', icon: Wallet, label: 'Payouts', badge: badgeCounts.payouts },
-              { value: 'transactions', icon: DollarSign, label: 'Txns', badge: 0 },
-              { value: 'broadcast', icon: Megaphone, label: 'Broadcast', badge: 0 },
-              { value: 'products', icon: ShoppingBag, label: 'Products', badge: 0 },
-              { value: 'merch', icon: Package, label: 'Merch', badge: 0 },
-              { value: 'orders', icon: Truck, label: 'Orders', badge: 0 },
-              { value: 'coupons', icon: Ticket, label: 'Promo Codes', badge: 0 },
-              { value: 'experiments', icon: FlaskConical, label: 'A/B Tests', badge: 0 },
-            ].map(tab => (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
@@ -136,15 +122,12 @@ export function AdminPanel() {
           <TabsContent value="analytics"><AdminAnalyticsTab /></TabsContent>
           <TabsContent value="users"><AdminUsersTab /></TabsContent>
           <TabsContent value="courses"><AdminCoursesTab /></TabsContent>
-          <TabsContent value="disputes"><AdminDisputesTab /></TabsContent>
-          <TabsContent value="payouts"><AdminPayoutsTab /></TabsContent>
           <TabsContent value="transactions"><AdminTransactionsTab /></TabsContent>
           <TabsContent value="broadcast"><AdminBroadcastTab /></TabsContent>
           <TabsContent value="products"><AdminProductsTab /></TabsContent>
           <TabsContent value="merch"><AdminMerchTab /></TabsContent>
           <TabsContent value="orders"><AdminOrdersTab /></TabsContent>
           <TabsContent value="coupons"><AdminCouponsTab /></TabsContent>
-          <TabsContent value="experiments"><AdminExperimentsTab /></TabsContent>
         </Tabs>
       </div>
     </AppLayout>
