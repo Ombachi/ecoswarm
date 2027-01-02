@@ -1,3 +1,5 @@
+import { useSchoolProgress } from "@/hooks/useSchoolProgress";
+import { SchoolCredentialTracker } from "@/components/academy/SchoolCredentialTracker";
 import { useState, useEffect, useCallback } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { Link, useNavigate } from "react-router-dom";
@@ -10,11 +12,7 @@ import { EcoSwarmChatbot } from "@/components/chat/EcoSwarmChatbot";
 import { useVisibilityRefetch } from "@/hooks/useVisibilityRefetch";
 import { getLatestCourseProgress, CourseProgress } from "@/lib/courseProgress";
 import { SCHOOLS, courseCategoryUrl } from "@/lib/courseCategories";
-import {
-  ShoppingBag, Moon, Sun, LogOut, GraduationCap,
-  ArrowRight, Play, ChevronRight,
-
-} from "lucide-react";
+import { ShoppingBag, Moon, Sun, LogOut, GraduationCap, ArrowRight, Play, ChevronRight } from "lucide-react";
 
 interface Product {
   id: string;
@@ -24,25 +22,33 @@ interface Product {
   org_name: string | null;
 }
 
-
 export function DashboardScreen() {
   const navigate = useNavigate();
   const { user, isDarkMode, toggleDarkMode, isSwahili, refreshUser, logout } = useApp();
-  usePageMeta('Home', 'Continue learning climate courses and discover sustainable products on EcoSwarm.');
+  usePageMeta("Home", "Continue learning climate courses and discover sustainable products on EcoSwarm.");
 
   const [products, setProducts] = useState<Product[]>([]);
   const [progress, setProgress] = useState<CourseProgress | null>(null);
 
   const loadFeed = useCallback(async () => {
-    const productsRes = await supabase.from("products").select("id,product_name,price,media_url,org_name").order("created_at", { ascending: false }).limit(8);
+    const productsRes = await supabase
+      .from("products")
+      .select("id,product_name,price,media_url,org_name")
+      .order("created_at", { ascending: false })
+      .limit(8);
     setProducts((productsRes.data as Product[]) || []);
     setProgress(getLatestCourseProgress());
   }, []);
 
-  useEffect(() => { loadFeed(); }, [loadFeed]);
+  useEffect(() => {
+    loadFeed();
+  }, [loadFeed]);
 
   const handleVisibilityRefetch = useCallback(() => {
-    if (user) { refreshUser(); loadFeed(); }
+    if (user) {
+      refreshUser();
+      loadFeed();
+    }
   }, [user, refreshUser, loadFeed]);
 
   useVisibilityRefetch(handleVisibilityRefetch);
@@ -65,8 +71,6 @@ export function DashboardScreen() {
     ? Math.min(Math.round(((resumeCourse.section + 1) / Math.max(resumeCourse.total, 1)) * 100), 100)
     : 0;
 
-
-
   return (
     <AppLayout>
       <div className="px-4 pt-4 pb-8 space-y-8">
@@ -79,10 +83,18 @@ export function DashboardScreen() {
           <div className="flex items-center gap-2">
             <SwahiliToggle />
             <NotificationBell />
-            <button onClick={toggleDarkMode} className="p-2 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-all" aria-label="Toggle theme">
+            <button
+              onClick={toggleDarkMode}
+              className="p-2 rounded-full bg-muted text-muted-foreground hover:bg-muted/80 transition-all"
+              aria-label="Toggle theme"
+            >
               {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
-            <button onClick={logout} className="p-2 rounded-full bg-muted text-muted-foreground hover:bg-destructive/20 hover:text-destructive transition-all" title={isSwahili ? "Ondoka" : "Log Out"}>
+            <button
+              onClick={logout}
+              className="p-2 rounded-full bg-muted text-muted-foreground hover:bg-destructive/20 hover:text-destructive transition-all"
+              title={isSwahili ? "Ondoka" : "Log Out"}
+            >
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -90,9 +102,7 @@ export function DashboardScreen() {
 
         {/* Continue learning — biggest card */}
         <section>
-          <h2 className="font-semibold text-foreground mb-3">
-            {isSwahili ? "Endelea Kusoma" : "Continue learning"}
-          </h2>
+          <h2 className="font-semibold text-foreground mb-3">{isSwahili ? "Endelea Kusoma" : "Continue learning"}</h2>
           {resumeCourse ? (
             <button
               onClick={() => navigate(`/module/${resumeCourse.courseId}`)}
@@ -107,15 +117,21 @@ export function DashboardScreen() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-muted-foreground mb-1">
-                    {isSwahili ? "Sehemu" : "Section"} {resumeCourse.section + 1} {isSwahili ? "ya" : "of"} {resumeCourse.total}
+                    {isSwahili ? "Sehemu" : "Section"} {resumeCourse.section + 1} {isSwahili ? "ya" : "of"}{" "}
+                    {resumeCourse.total}
                   </p>
                   <h3 className="text-lg font-bold text-foreground leading-snug mb-3 line-clamp-2">
                     {resumeCourse.courseTitle}
                   </h3>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
-                    <div className="h-full eco-gradient-bg rounded-full transition-all" style={{ width: `${resumePercent}%` }} />
+                    <div
+                      className="h-full eco-gradient-bg rounded-full transition-all"
+                      style={{ width: `${resumePercent}%` }}
+                    />
                   </div>
-                  <p className="text-xs text-muted-foreground mt-2">{resumePercent}% {isSwahili ? "imekamilika" : "complete"}</p>
+                  <p className="text-xs text-muted-foreground mt-2">
+                    {resumePercent}% {isSwahili ? "imekamilika" : "complete"}
+                  </p>
                 </div>
               </div>
             </button>
@@ -180,7 +196,10 @@ export function DashboardScreen() {
               <h2 className="font-semibold text-foreground">
                 {isSwahili ? "Mpya katika EcoMarket" : "Fresh in EcoMarket"}
               </h2>
-              <button onClick={() => navigate("/ecomarket")} className="text-xs font-medium text-primary inline-flex items-center">
+              <button
+                onClick={() => navigate("/ecomarket")}
+                className="text-xs font-medium text-primary inline-flex items-center"
+              >
                 {isSwahili ? "Zote" : "See all"} <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -193,7 +212,12 @@ export function DashboardScreen() {
                 >
                   <div className="w-full h-28 bg-muted">
                     {p.media_url ? (
-                      <img src={p.media_url} alt={p.product_name} loading="lazy" className="w-full h-full object-cover" />
+                      <img
+                        src={p.media_url}
+                        alt={p.product_name}
+                        loading="lazy"
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
                         <ShoppingBag className="w-6 h-6 text-muted-foreground" />
@@ -201,7 +225,9 @@ export function DashboardScreen() {
                     )}
                   </div>
                   <div className="p-3">
-                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-snug">{p.product_name}</h3>
+                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-snug">
+                      {p.product_name}
+                    </h3>
                     {p.org_name && <p className="text-[10px] text-muted-foreground truncate">{p.org_name}</p>}
                     <p className="text-sm font-bold text-primary mt-1">KES {p.price?.toLocaleString()}</p>
                   </div>
@@ -210,9 +236,7 @@ export function DashboardScreen() {
             </div>
           </section>
         )}
-
       </div>
-
 
       <EcoSwarmChatbot />
     </AppLayout>
