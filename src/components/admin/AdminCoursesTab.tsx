@@ -1,3 +1,4 @@
+import { SCHOOLS } from '@/lib/courseCategories';
 import { useState, useEffect, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useApp } from '@/context/AppContext';
@@ -115,33 +116,97 @@ export function AdminCoursesTab() {
   if (isLoading) return <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
 
   return (
-    <div className="space-y-3 pt-3">
-      <Button onClick={openCreate} className="w-full gap-2"><Plus className="w-4 h-4" /> Add Course</Button>
-      {courses.map((c) => (
-        <div key={c.id} className={`eco-card p-4 ${!c.is_active ? 'opacity-50' : ''}`}>
-          <div className="flex items-start justify-between gap-2">
-            <div className="flex-1">
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="font-semibold text-foreground text-sm">{c.title}</h3>
-                <span className="eco-badge text-[10px]">{c.category}</span>
-                {!c.is_active && <span className="text-[10px] px-2 py-0.5 bg-destructive/20 text-destructive rounded-full">Inactive</span>}
-              </div>
-              <p className="text-xs text-muted-foreground">{c.description}</p>
-              <p className="text-xs text-primary mt-1">{c.duration} • {c.points} pts • Order: {c.sort_order}</p>
-            </div>
-            <div className="flex gap-1">
-              <button onClick={() => { setContentCourseId(c.id); setContentCourseTitle(c.title); }} className="p-2 rounded-lg bg-primary/10 hover:bg-primary/20" title="Manage Content">
-                <BookOpen className="w-4 h-4 text-primary" />
-              </button>
-              <button onClick={() => setEditing({ ...c })} className="p-2 rounded-lg bg-muted hover:bg-muted/80">
-                <Pencil className="w-4 h-4 text-muted-foreground" />
-              </button>
-              <button onClick={() => handleDelete(c.id)} className="p-2 rounded-lg bg-destructive/10 hover:bg-destructive/20">
-                <Trash2 className="w-4 h-4 text-destructive" />
-              </button>
+   <div className="space-y-6">
+  {SCHOOLS.map((school) => {
+    const schoolCourses = courses.filter((c) => c.category === school.name);
+    return (
+      <div key={school.letter} className="eco-card p-4 space-y-3">
+        <div className="flex items-center justify-between border-b border-border/60 pb-2">
+          <div className="flex items-center gap-2">
+            <span className="w-7 h-7 rounded-md bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
+              {school.letter}
+            </span>
+            <div>
+              <h3 className="font-semibold text-foreground text-sm">{school.name}</h3>
+              <p className="text-[11px] text-muted-foreground">{schoolCourses.length} courses</p>
             </div>
           </div>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 text-xs gap-1"
+            onClick={() => {
+              setEditing({
+                title: '',
+                description: '',
+                duration: '15 min',
+                points: 30,
+                category: school.name,
+                image_url: null,
+                duration_manual: false,
+                video_minutes: null,
+                is_active: true,
+                sort_order: schoolCourses.length + 1,
+              });
+            }}
+          >
+            <Plus className="w-3.5 h-3.5" /> Add to School
+          </Button>
         </div>
+
+        {schoolCourses.length === 0 ? (
+          <p className="text-xs text-muted-foreground italic py-2">No courses assigned to this school yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {schoolCourses.map((c) => (
+              <div
+                key={c.id}
+                className={`p-3 rounded-lg border border-border/50 bg-background flex items-center justify-between gap-3 ${
+                  !c.is_active ? 'opacity-50' : ''
+                }`}
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-medium text-foreground truncate">{c.title}</p>
+                    {!c.is_active && (
+                      <span className="text-[10px] px-1.5 py-0.2 bg-destructive/20 text-destructive rounded">Inactive</span>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {c.duration} • {c.points} pts • Order: {c.sort_order}
+                  </p>
+                </div>
+                <div className="flex gap-1 shrink-0">
+                  <button
+                    onClick={() => { setContentCourseId(c.id); setContentCourseTitle(c.title); }}
+                    className="p-1.5 rounded-md bg-primary/10 hover:bg-primary/20 text-primary"
+                    title="Manage Content"
+                  >
+                    <BookOpen className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => setEditing({ ...c })}
+                    className="p-1.5 rounded-md bg-muted hover:bg-muted/80 text-muted-foreground"
+                    title="Edit Course"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDelete(c.id)}
+                    className="p-1.5 rounded-md bg-destructive/10 hover:bg-destructive/20 text-destructive"
+                    title="Delete Course"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    );
+  })}
+</div>
       ))}
 
       {editing && (
