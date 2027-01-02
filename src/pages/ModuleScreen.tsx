@@ -240,17 +240,6 @@ function CourseScreen() {
     });
   }, [hasRestoredSection, moduleId, module, sections.length, currentSection, showQuiz]);
 
-  // Record where the learner is so Home can offer "Continue learning".
-  useEffect(() => {
-    if (!moduleId || !module || sections.length === 0 || showQuiz) return;
-    saveCourseProgress({
-      courseId: moduleId,
-      courseTitle: module.title,
-      section: currentSection,
-      total: sections.length,
-    });
-  }, [moduleId, module, sections.length, currentSection, showQuiz]);
-
   const checkIfCompleted = async () => {
     if (!user || !moduleId) return;
     const { data } = await supabase
