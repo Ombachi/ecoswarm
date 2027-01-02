@@ -53,7 +53,7 @@ export function DashboardScreen() {
   const nextUpCourse = useMemo(() => {
     if (activeProgress || !schoolProgress.data?.schools) return null;
     for (const school of schoolProgress.data.schools) {
-      const next = school.courses.find((c) => !c.completed);
+      const next = school.courses.find((c) => !c.done);
       if (next) {
         return {
           id: next.id,
