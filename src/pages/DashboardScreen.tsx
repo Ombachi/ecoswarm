@@ -117,7 +117,7 @@ export function DashboardScreen() {
 
           {activeProgress ? (
             <button
-              onClick={() => navigate(`/module/${activeProgress.courseId}`)}
+              onClick={() => navigate(`/module/${activeProgress.courseId}?section=${activeProgress.section}`)}
               className="eco-card-elevated w-full text-left p-6 relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
