@@ -116,6 +116,7 @@ export function AdminCoursesTab() {
   if (isLoading) return <div className="flex justify-center py-8"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>;
 
   return (
+    <div className="space-y-3 pt-3">
    <div className="space-y-6">
   {SCHOOLS.map((school) => {
     const schoolCourses = courses.filter((c) => c.category === school.name);
@@ -207,7 +208,6 @@ export function AdminCoursesTab() {
     );
   })}
 </div>
-      ))}
 
       {editing && (
         <div className="fixed inset-0 z-50 bg-black/50 flex items-end pb-20">

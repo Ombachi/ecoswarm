@@ -105,6 +105,17 @@ export function AdminPanel() {
       <div className="p-4">
         <Tabs defaultValue="analytics">
           <TabsList className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-7 gap-2 mb-4 h-auto bg-transparent p-0">
+            {[
+              { value: 'analytics', label: 'Analytics', icon: BarChart3, badge: 0 },
+              { value: 'users', label: 'Users', icon: Users, badge: 0 },
+              { value: 'courses', label: 'Courses', icon: GraduationCap, badge: 0 },
+              { value: 'transactions', label: 'Txns', icon: DollarSign, badge: 0 },
+              { value: 'broadcast', label: 'Broadcast', icon: Megaphone, badge: 0 },
+              { value: 'products', label: 'Products', icon: Package, badge: 0 },
+              { value: 'merch', label: 'Merch', icon: ShoppingBag, badge: 0 },
+              { value: 'orders', label: 'Orders', icon: Truck, badge: 0 },
+              { value: 'coupons', label: 'Promo Codes', icon: Ticket, badge: 0 },
+            ].map((tab) => (
               <TabsTrigger
                 key={tab.value}
                 value={tab.value}
