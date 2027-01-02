@@ -11,7 +11,7 @@ export function AdminEnquiriesTab() {
   useEffect(() => {
     async function fetchEnquiries() {
       setLoading(true);
-      const { data } = await supabase
+      const { data } = await (supabase as any)
         .from("training_enquiries")
         .select("*")
         .order("created_at", { ascending: false });

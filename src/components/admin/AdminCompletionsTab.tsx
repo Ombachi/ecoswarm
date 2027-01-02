@@ -20,20 +20,34 @@ export function AdminCompletionsTab() {
   useEffect(() => {
     async function fetchCompletions() {
       setLoading(true);
-      const { data, error } = await supabase
+      // The external database has no direct link between completions and
+      // profiles, so the three tables are read separately and joined here.
+      const { data, error } = await (supabase as any)
         .from("course_completions")
-        .select(`
-          id,
-          score,
-          total_questions,
-          completed_at,
-          profile:profiles!course_completions_user_id_fkey(name, email),
-          course:courses!course_completions_course_id_fkey(title, category)
-        `)
-        .order("completed_at", { ascending: false });
+        .select("*")
+        .order("completed_at", { ascending: false })
+        .limit(500);
 
       if (!error && data) {
-        setCompletions(data as any);
+        const userIds = [...new Set(data.map((c: any) => c.user_id).filter(Boolean))];
+        const courseIds = [...new Set(data.map((c: any) => c.module_id || c.course_id).filter(Boolean))];
+        const [profilesRes, coursesRes] = await Promise.all([
+          userIds.length
+            ? supabase.from("profiles").select("user_id, name, email").in("user_id", userIds as string[])
+            : Promise.resolve({ data: [] as any[] }),
+          courseIds.length
+            ? supabase.from("courses").select("id, title, category").in("id", courseIds as string[])
+            : Promise.resolve({ data: [] as any[] }),
+        ]);
+        const profiles = new Map((profilesRes.data || []).map((p: any) => [p.user_id, p]));
+        const courses = new Map((coursesRes.data || []).map((c: any) => [c.id, c]));
+        setCompletions(
+          data.map((c: any) => ({
+            ...c,
+            profile: profiles.get(c.user_id),
+            course: courses.get(c.module_id || c.course_id),
+          })),
+        );
       }
       setLoading(false);
     }
@@ -62,9 +76,11 @@ export function AdminCompletionsTab() {
                     <p className="font-semibold text-sm text-foreground">
                       {c.profile?.name || "EcoWarrior"}
                     </p>
-                    <Badge variant="outline" className="text-[10px]">
-                      {c.score}% score
-                    </Badge>
+                    {c.score != null && (
+                      <Badge variant="outline" className="text-[10px]">
+                        {c.score}% score
+                      </Badge>
+                    )}
                   </div>
                   <p className="text-xs text-muted-foreground">
                     {c.course?.title || "Climate Academy Course"} • {c.profile?.email || ""}
