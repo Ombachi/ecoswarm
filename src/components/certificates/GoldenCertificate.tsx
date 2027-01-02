@@ -105,14 +105,14 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
           />
         </motion.div>
 
-        {/* Share Actions */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
-          className="w-full max-w-md space-y-3"
-        >
-          {nextStep && onGo && (
+              {/* Next step in School track */}
+        {nextStep && onGo && (
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="w-full max-w-md mb-6"
+          >
             <div className="rounded-2xl border border-primary/30 bg-primary/5 p-4 space-y-3 text-center">
               {nextStep.kind === 'next' ? (
                 <>
@@ -121,9 +121,9 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
                   </p>
                   <button
                     onClick={() => onGo(`/module/${nextStep.course.id}`)}
-                    className="w-full eco-button-primary py-4 px-4 flex items-center justify-center gap-2 text-left"
+                    className="w-full eco-button-primary py-3.5 px-4 flex items-center justify-center gap-2 text-left"
                   >
-                    <span className="min-w-0">Continue to Next Course: {nextStep.course.title}</span>
+                    <span className="min-w-0 font-semibold">Continue to Next Course: {nextStep.course.title}</span>
                     <ArrowRight className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                   </button>
                 </>
@@ -133,7 +133,7 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
                   <p className="text-sm text-muted-foreground">You have earned the {nextStep.school.credential}.</p>
                   <button
                     onClick={() => onGo('/certificates')}
-                    className="w-full eco-button-primary py-4 px-4 flex items-center justify-center gap-2"
+                    className="w-full eco-button-primary py-3.5 px-4 flex items-center justify-center gap-2"
                   >
                     <Award className="w-5 h-5 flex-shrink-0" aria-hidden="true" />
                     Claim Your Professional Certificate
@@ -142,65 +142,73 @@ export function GoldenCertificate({ userName, courseTitle, completionDate, certI
               )}
               <button
                 onClick={() => onGo(courseCategoryUrl(nextStep.school.name))}
-                className="w-full py-2 text-sm font-medium text-primary hover:underline"
+                className="w-full py-1 text-xs font-medium text-primary hover:underline"
               >
                 View School Track
               </button>
             </div>
-          )}
+          </motion.div>
+        )}
 
+        {/* Recommended goods: prominently visible immediately */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="w-full max-w-md mb-6"
+        >
+          <CourseRecommendations category={schoolName} />
+        </motion.div>
+
+        {/* Compact Certificate Actions */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.6 }}
+          className="w-full max-w-md space-y-3 pb-8"
+        >
           <button
             onClick={handleDownload}
             disabled={downloading}
-            className={`w-full ${nextStep && onGo ? 'eco-button-secondary' : 'eco-button-primary'} py-4 flex items-center justify-center gap-2`}
+            className="w-full eco-button-primary py-3.5 flex items-center justify-center gap-2"
           >
             <Download className="w-5 h-5" />
-            {downloading ? 'Downloading…' : 'Download Certificate'}
+            {downloading ? 'Downloading…' : 'Download Certificate (PDF)'}
           </button>
 
-          <a
-            href={linkedInUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="w-full eco-button-secondary py-4 flex items-center justify-center gap-2 no-underline"
-          >
-            <Linkedin className="w-5 h-5" />
-            Add to LinkedIn Profile
-          </a>
-
-          <div className="grid grid-cols-2 gap-3">
+          {/* Clean 3-button share row */}
+          <div className="grid grid-cols-3 gap-2">
             <a
-              href={twitterUrl}
+              href={linkedInUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="eco-button-secondary py-3 flex items-center justify-center gap-2 no-underline text-sm"
+              className="eco-button-secondary py-2.5 flex items-center justify-center gap-1.5 text-xs no-underline"
             >
-              Share to X
+              <Linkedin className="w-4 h-4 text-[#0077b5]" /> LinkedIn
             </a>
-            <button onClick={handleShare} className="eco-button-secondary py-3 flex items-center justify-center gap-2 text-sm">
+            <button
+              onClick={handleShare}
+              className="eco-button-secondary py-2.5 flex items-center justify-center gap-1.5 text-xs"
+            >
               <Share2 className="w-4 h-4" /> Share
+            </button>
+            <button
+              onClick={handleCopyLink}
+              className="eco-button-secondary py-2.5 flex items-center justify-center gap-1.5 text-xs"
+            >
+              {copied ? <Check className="w-4 h-4 text-primary" /> : <ExternalLink className="w-4 h-4" />}
+              {copied ? 'Copied' : 'Copy Link'}
             </button>
           </div>
 
           <button
-            onClick={handleCopyLink}
-            className="w-full py-3 rounded-xl border border-border text-sm font-medium text-muted-foreground hover:bg-muted transition-colors flex items-center justify-center gap-2"
-          >
-            {copied ? <><Check className="w-4 h-4 text-primary" /> Copied!</> : <><ExternalLink className="w-4 h-4" /> Copy Verification Link</>}
-          </button>
-
-          <button
             onClick={onClose}
-            className="w-full py-3 text-sm text-muted-foreground hover:text-foreground transition-colors"
+            className="w-full py-2.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
           >
             Back to Climate Academy
           </button>
         </motion.div>
-
-        <div className="w-full max-w-md mt-8 pb-8">
-          <CourseRecommendations category={schoolName} />
-        </div>
-      </div>
+ 
     </div>
   );
 }
