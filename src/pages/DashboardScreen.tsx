@@ -1,43 +1,26 @@
 import { useSchoolProgress } from "@/hooks/useSchoolProgress";
 import { SchoolCredentialTracker } from "@/components/academy/SchoolCredentialTracker";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { Link, useNavigate } from "react-router-dom";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { useApp } from "@/context/AppContext";
 import { SwahiliToggle } from "@/components/common/SwahiliToggle";
-import { supabase } from "@/integrations/supabase/client";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { EcoSwarmChatbot } from "@/components/chat/EcoSwarmChatbot";
 import { useVisibilityRefetch } from "@/hooks/useVisibilityRefetch";
 import { getLatestCourseProgress, CourseProgress } from "@/lib/courseProgress";
-import { SCHOOLS, courseCategoryUrl } from "@/lib/courseCategories";
-import { ShoppingBag, Moon, Sun, LogOut, GraduationCap, ArrowRight, Play, ChevronRight } from "lucide-react";
-
-interface Product {
-  id: string;
-  product_name: string;
-  price: number;
-  media_url: string | null;
-  org_name: string | null;
-}
+import { Moon, Sun, LogOut, GraduationCap, ArrowRight, Play, ChevronRight, CheckCircle2 } from "lucide-react";
 
 export function DashboardScreen() {
   const navigate = useNavigate();
   const { user, isDarkMode, toggleDarkMode, isSwahili, refreshUser, logout } = useApp();
-  usePageMeta("Home", "Continue learning climate courses and discover sustainable products on EcoSwarm.");
+  usePageMeta("Home", "Continue learning climate courses and track your credentials on EcoSwarm.");
 
-  const [products, setProducts] = useState<Product[]>([]);
   const [progress, setProgress] = useState<CourseProgress | null>(null);
   const schoolProgress = useSchoolProgress(user?.id);
 
-  const loadFeed = useCallback(async () => {
-    const productsRes = await supabase
-      .from("products")
-      .select("id,product_name,price,media_url,org_name")
-      .order("created_at", { ascending: false })
-      .limit(8);
-    setProducts((productsRes.data as Product[]) || []);
+  const loadFeed = useCallback(() => {
     setProgress(getLatestCourseProgress());
   }, []);
 
@@ -54,6 +37,34 @@ export function DashboardScreen() {
 
   useVisibilityRefetch(handleVisibilityRefetch);
 
+  // Cross-reference local progress with database completions
+  const completedIds = useMemo(
+    () => schoolProgress.data?.completedIds ?? new Set<string>(),
+    [schoolProgress.data?.completedIds],
+  );
+
+  // Only consider local progress valid if the course has NOT already been passed
+  const activeProgress = useMemo(() => {
+    if (!progress) return null;
+    return completedIds.has(progress.courseId) ? null : progress;
+  }, [progress, completedIds]);
+
+  // If no unfinished course in progress, find the next uncompleted course in the curriculum
+  const nextUpCourse = useMemo(() => {
+    if (activeProgress || !schoolProgress.data?.schools) return null;
+    for (const school of schoolProgress.data.schools) {
+      const next = school.courses.find((c) => !c.completed);
+      if (next) {
+        return {
+          id: next.id,
+          title: next.title,
+          schoolName: school.name,
+        };
+      }
+    }
+    return null;
+  }, [activeProgress, schoolProgress.data?.schools]);
+
   if (!user) {
     return (
       <AppLayout>
@@ -67,9 +78,8 @@ export function DashboardScreen() {
     );
   }
 
-  const resumeCourse = progress;
-  const resumePercent = resumeCourse
-    ? Math.min(Math.round(((resumeCourse.section + 1) / Math.max(resumeCourse.total, 1)) * 100), 100)
+  const resumePercent = activeProgress
+    ? Math.min(Math.round(((activeProgress.section + 1) / Math.max(activeProgress.total, 1)) * 100), 100)
     : 0;
 
   return (
@@ -101,12 +111,13 @@ export function DashboardScreen() {
           </div>
         </header>
 
-        {/* Continue learning — biggest card */}
+        {/* Continue learning Hero */}
         <section>
           <h2 className="font-semibold text-foreground mb-3">{isSwahili ? "Endelea Kusoma" : "Continue learning"}</h2>
-          {resumeCourse ? (
+
+          {activeProgress ? (
             <button
-              onClick={() => navigate(`/module/${resumeCourse.courseId}`)}
+              onClick={() => navigate(`/module/${activeProgress.courseId}`)}
               className="eco-card-elevated w-full text-left p-6 relative overflow-hidden"
             >
               <div className="absolute top-0 right-0 w-32 h-32 opacity-10">
@@ -118,11 +129,11 @@ export function DashboardScreen() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs text-muted-foreground mb-1">
-                    {isSwahili ? "Sehemu" : "Section"} {resumeCourse.section + 1} {isSwahili ? "ya" : "of"}{" "}
-                    {resumeCourse.total}
+                    {isSwahili ? "Sehemu" : "Section"} {activeProgress.section + 1} {isSwahili ? "ya" : "of"}{" "}
+                    {activeProgress.total}
                   </p>
                   <h3 className="text-lg font-bold text-foreground leading-snug mb-3 line-clamp-2">
-                    {resumeCourse.courseTitle}
+                    {activeProgress.courseTitle}
                   </h3>
                   <div className="h-2 bg-muted rounded-full overflow-hidden">
                     <div
@@ -136,9 +147,46 @@ export function DashboardScreen() {
                 </div>
               </div>
             </button>
+          ) : nextUpCourse ? (
+            <button
+              onClick={() => navigate(`/module/${nextUpCourse.id}`)}
+              className="eco-card-elevated w-full text-left p-6 flex items-center gap-4"
+            >
+              <div className="w-12 h-12 rounded-2xl eco-gradient-bg flex items-center justify-center flex-shrink-0">
+                <GraduationCap className="w-6 h-6 text-primary-foreground" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-xs text-primary font-semibold mb-1">
+                  {isSwahili ? "Kozi inayofuata" : "Next in your curriculum"} • {nextUpCourse.schoolName}
+                </p>
+                <h3 className="text-lg font-bold text-foreground leading-snug line-clamp-2">{nextUpCourse.title}</h3>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {isSwahili ? "Bofya kuanza kujifunza" : "Tap to start course"}
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+            </button>
+          ) : completedIds.size > 0 ? (
+            <button
+              onClick={() => navigate("/certificates")}
+              className="eco-card-elevated w-full text-left p-6 flex items-center gap-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0">
+                <CheckCircle2 className="w-6 h-6" />
+              </div>
+              <div className="flex-1">
+                <h3 className="font-bold text-foreground">
+                  {isSwahili ? "Umekamilisha kozi zote!" : "All available courses completed!"}
+                </h3>
+                <p className="text-sm text-muted-foreground">
+                  {isSwahili ? "Tazama vyeti vyako" : "View your earned credentials and certificates"}
+                </p>
+              </div>
+              <ArrowRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+            </button>
           ) : (
             <button
-              onClick={() => navigate("/tools")}
+              onClick={() => navigate("/courses")}
               className="eco-card-elevated w-full text-left p-6 flex items-center gap-4"
             >
               <div className="w-12 h-12 rounded-2xl eco-gradient-bg flex items-center justify-center flex-shrink-0">
@@ -152,7 +200,7 @@ export function DashboardScreen() {
                   {isSwahili ? "Jifunze na upate cheti" : "Learn climate skills and earn a certificate"}
                 </p>
               </div>
-              <ArrowRight className="w-5 h-5 text-muted-foreground" />
+              <ArrowRight className="w-5 h-5 text-muted-foreground flex-shrink-0" />
             </button>
           )}
         </section>
@@ -173,87 +221,6 @@ export function DashboardScreen() {
               userName={user.name}
               activeCategory={schoolProgress.data.schools.find((s) => s.earned)?.name}
             />
-          </section>
-        )}
-
-        {/* The five schools */}
-        <section aria-labelledby="dashboard-schools-title">
-          <div className="flex items-center justify-between mb-3">
-            <h2 id="dashboard-schools-title" className="font-semibold text-foreground">
-              {isSwahili ? "Shule za Climate Academy" : "Climate Academy schools"}
-            </h2>
-            <Link to="/tools" className="text-xs font-medium text-primary inline-flex items-center">
-              {isSwahili ? "Kozi zote" : "All courses"} <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {SCHOOLS.map((school) => (
-              <Link
-                key={school.letter}
-                to={courseCategoryUrl(school.name)}
-                className="eco-card p-4 flex items-start gap-3 no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <span
-                  aria-hidden="true"
-                  className="w-11 h-11 rounded-lg bg-primary text-primary-foreground flex items-center justify-center text-lg font-black flex-shrink-0"
-                >
-                  {school.letter}
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block font-semibold text-sm text-foreground leading-snug">{school.name}</span>
-                  <span className="block text-xs text-muted-foreground mt-1">{school.focus}</span>
-                </span>
-                <ChevronRight className="w-4 h-4 text-muted-foreground flex-shrink-0 mt-1" aria-hidden="true" />
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Fresh in EcoMarket */}
-        {products.length > 0 && (
-          <section>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="font-semibold text-foreground">
-                {isSwahili ? "Mpya katika EcoMarket" : "Fresh in EcoMarket"}
-              </h2>
-              <button
-                onClick={() => navigate("/ecomarket")}
-                className="text-xs font-medium text-primary inline-flex items-center"
-              >
-                {isSwahili ? "Zote" : "See all"} <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-            <div className="flex gap-3 overflow-x-auto hide-scrollbar -mx-4 px-4 pb-1 snap-x">
-              {products.map((p) => (
-                <button
-                  key={p.id}
-                  onClick={() => navigate("/ecomarket")}
-                  className="eco-card w-[10.5rem] flex-shrink-0 text-left overflow-hidden snap-start"
-                >
-                  <div className="w-full h-28 bg-muted">
-                    {p.media_url ? (
-                      <img
-                        src={p.media_url}
-                        alt={p.product_name}
-                        loading="lazy"
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ShoppingBag className="w-6 h-6 text-muted-foreground" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3">
-                    <h3 className="font-semibold text-sm text-foreground line-clamp-2 leading-snug">
-                      {p.product_name}
-                    </h3>
-                    {p.org_name && <p className="text-[10px] text-muted-foreground truncate">{p.org_name}</p>}
-                    <p className="text-sm font-bold text-primary mt-1">KES {p.price?.toLocaleString()}</p>
-                  </div>
-                </button>
-              ))}
-            </div>
           </section>
         )}
       </div>
